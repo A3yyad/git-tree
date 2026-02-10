@@ -14,13 +14,13 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
     return (
       <div className="space-y-1.5">
         {label && (
-          <label htmlFor={inputId} className="block text-xs font-medium text-[var(--gh-fg-default)]">
+          <label htmlFor={inputId} className="block text-xs font-medium text-[var(--gh-fg-muted)]">
             {label}
           </label>
         )}
         <div className="relative">
           {icon && (
-            <div className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--gh-fg-subtle)]">
+            <div className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--gh-fg-subtle)]">
               {icon}
             </div>
           )}
@@ -28,13 +28,13 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             ref={ref}
             id={inputId}
             className={`
-              w-full h-8 rounded-[var(--gh-radius-sm)]
+              w-full h-10 rounded-xl
               border bg-[var(--gh-canvas)]
               text-sm text-[var(--gh-fg-default)]
               placeholder:text-[var(--gh-fg-subtle)]
-              transition-colors
+              transition-all
               focus:outline-none focus:ring-2 focus:ring-[var(--gh-accent)] focus:border-transparent
-              ${icon ? 'pl-8 pr-3' : 'px-3'}
+              ${icon ? 'pl-9 pr-3' : 'px-3'}
               ${error
                 ? 'border-[var(--gh-danger)] focus:ring-[var(--gh-danger)]'
                 : 'border-[var(--gh-border-default)]'
@@ -44,8 +44,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             {...props}
           />
         </div>
-        {hint && !error && <p className="text-[11px] text-[var(--gh-fg-subtle)]">{hint}</p>}
-        {error && <p className="text-[11px] text-[var(--gh-danger)]">{error}</p>}
+        {hint && !error && <p className="text-xs text-[var(--gh-fg-subtle)]">{hint}</p>}
+        {error && <p className="text-xs text-[var(--gh-danger)]">{error}</p>}
       </div>
     );
   }
@@ -65,7 +65,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
     return (
       <div className="space-y-1.5">
         {label && (
-          <label htmlFor={inputId} className="block text-xs font-medium text-[var(--gh-fg-default)]">
+          <label htmlFor={inputId} className="block text-xs font-medium text-[var(--gh-fg-muted)]">
             {label}
           </label>
         )}
@@ -73,11 +73,11 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           ref={ref}
           id={inputId}
           className={`
-            w-full rounded-[var(--gh-radius-sm)]
-            border bg-[var(--gh-canvas)] px-3 py-2
-            text-sm text-[var(--gh-fg-default)]
+            w-full rounded-xl
+            border bg-[var(--gh-canvas)] px-3 py-2.5
+            text-sm text-[var(--gh-fg-default)] leading-relaxed
             placeholder:text-[var(--gh-fg-subtle)]
-            transition-colors resize-none
+            transition-all resize-none
             focus:outline-none focus:ring-2 focus:ring-[var(--gh-accent)] focus:border-transparent
             ${error
               ? 'border-[var(--gh-danger)] focus:ring-[var(--gh-danger)]'
@@ -87,8 +87,8 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           `}
           {...props}
         />
-        {hint && !error && <p className="text-[11px] text-[var(--gh-fg-subtle)]">{hint}</p>}
-        {error && <p className="text-[11px] text-[var(--gh-danger)]">{error}</p>}
+        {hint && !error && <p className="text-xs text-[var(--gh-fg-subtle)]">{hint}</p>}
+        {error && <p className="text-xs text-[var(--gh-danger)]">{error}</p>}
       </div>
     );
   }

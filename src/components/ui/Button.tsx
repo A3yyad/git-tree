@@ -39,10 +39,10 @@ const variants: Record<ButtonVariant, string> = {
 };
 
 const sizes: Record<ButtonSize, string> = {
-  xs: 'h-6 px-2 text-xs gap-1 rounded-[var(--gh-radius-sm)]',
-  sm: 'h-7 px-3 text-xs gap-1.5 rounded-[var(--gh-radius-sm)]',
-  md: 'h-8 px-3 text-sm gap-2 rounded-[var(--gh-radius-sm)]',
-  lg: 'h-10 px-4 text-sm gap-2 rounded-[var(--gh-radius-md)]',
+  xs: 'h-7 px-2.5 text-xs gap-1 rounded-lg',
+  sm: 'h-8 px-3 text-xs gap-1.5 rounded-lg',
+  md: 'h-9 px-4 text-sm gap-2 rounded-xl',
+  lg: 'h-11 px-5 text-sm gap-2 rounded-xl',
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(

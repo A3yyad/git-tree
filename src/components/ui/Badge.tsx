@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, CSSProperties } from 'react';
 
 type BadgeVariant = 'default' | 'success' | 'warning' | 'danger' | 'info' | 'accent';
 
@@ -16,9 +16,10 @@ interface BadgeProps {
   variant?: BadgeVariant;
   dot?: boolean;
   className?: string;
+  style?: CSSProperties;
 }
 
-export function Badge({ children, variant = 'default', dot, className = '' }: BadgeProps) {
+export function Badge({ children, variant = 'default', dot, className = '', style }: BadgeProps) {
   return (
     <span
       className={`
@@ -26,6 +27,7 @@ export function Badge({ children, variant = 'default', dot, className = '' }: Ba
         text-[11px] font-semibold leading-tight whitespace-nowrap border
         ${variants[variant]} ${className}
       `}
+      style={style}
     >
       {dot && (
         <span className="h-1.5 w-1.5 rounded-full bg-current opacity-80" />

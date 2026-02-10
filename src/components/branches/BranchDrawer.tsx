@@ -3,15 +3,17 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { formatDistanceToNow, format } from 'date-fns';
 import toast from 'react-hot-toast';
 import {
-  Clock, Plus, Circle, Loader2, CheckCircle2,
-  Trash2, AlertCircle,
-  GitBranch, CalendarDays, Activity,
+  Clock, Plus, Circle, Loader2, CheckCircle2, MoreHorizontal,
+  Trash2, GitBranch, CalendarDays, Activity,
+  Pencil, Archive, RotateCcw, X, User, Search,
 } from 'lucide-react';
 import { Drawer } from '@/components/ui/Drawer';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
 import { StatusChip } from '@/components/ui/StatusChip';
 import { Input, Textarea } from '@/components/ui/Input';
+import { Panel, SectionTitle, Divider } from '@/components/ui/Panel';
+import { Tabs, TabList, TabTrigger, TabContent } from '@/components/ui/Tabs';
 import { useTasks } from '@/hooks/useTasks';
 import type { Branch, TaskStatus } from '@/types/database';
 
@@ -27,11 +29,10 @@ export function BranchDrawer({ branch, onClose }: BranchDrawerProps) {
     <Drawer
       isOpen={!!branch}
       onClose={onClose}
-      title={branch.name}
-      subtitle={branch.description}
-      width="w-[540px]"
+      title=""
+      width="w-[560px]"
     >
-      <BranchDrawerContent branch={branch} />
+      <BranchDrawerContent branch={branch} onClose={onClose} />
     </Drawer>
   );
 }
@@ -48,21 +49,33 @@ function getBranchColor(name: string, status: string): string {
   return 'var(--node-feature)';
 }
 
-function BranchDrawerContent({ branch }: { branch: Branch }) {
+function getBranchType(name: string): string {
+  const lower = name.toLowerCase();
+  if (lower === 'main' || lower === 'master') return 'main';
+  if (lower.startsWith('dev') || lower === 'develop') return 'develop';
+  if (lower.startsWith('feature/')) return 'feature';
+  if (lower.startsWith('fix/') || lower.startsWith('hotfix/')) return 'fix';
+  if (lower.startsWith('release/')) return 'release';
+  return 'branch';
+}
+
+function BranchDrawerContent({ branch, onClose }: { branch: Branch; onClose: () => void }) {
   const { tasks, loading, createTask, updateTaskStatus, deleteTask } = useTasks(branch.id);
-  const [showAdd, setShowAdd] = useState(false);
+  const [showAddTask, setShowAddTask] = useState(false);
   const [newTitle, setNewTitle] = useState('');
   const [newDesc, setNewDesc] = useState('');
   const [newDueDate, setNewDueDate] = useState('');
   const [creating, setCreating] = useState(false);
-  const [activeTab, setActiveTab] = useState<'overview' | 'tasks' | 'activity'>('overview');
+  const [showActionsMenu, setShowActionsMenu] = useState(false);
+  const [taskSearch, setTaskSearch] = useState('');
 
   const branchColor = getBranchColor(branch.name, branch.status);
+  const branchType = getBranchType(branch.name);
 
   /* Demo activity log */
   const activityLog = [
     { id: '1', action: 'Branch created', user: 'Developer', time: branch.created_at },
-    { id: '2', action: 'Task "Setup initial structure" added', user: 'Developer', time: new Date(Date.now() - 86400000 * 2).toISOString() },
+    { id: '2', action: 'Task added', user: 'Developer', time: new Date(Date.now() - 86400000 * 2).toISOString() },
     { id: '3', action: 'Status changed to active', user: 'System', time: new Date(Date.now() - 86400000).toISOString() },
   ];
 
@@ -79,7 +92,7 @@ function BranchDrawerContent({ branch }: { branch: Branch }) {
     await updateTaskStatus(taskId, next);
   };
 
-  const handleCreate = async () => {
+  const handleCreateTask = async () => {
     if (!newTitle.trim()) return;
     setCreating(true);
     const { error } = await createTask(newTitle.trim(), newDesc.trim());
@@ -88,12 +101,12 @@ function BranchDrawerContent({ branch }: { branch: Branch }) {
       setNewTitle('');
       setNewDesc('');
       setNewDueDate('');
-      setShowAdd(false);
+      setShowAddTask(false);
     }
     setCreating(false);
   };
 
-  const handleDelete = async (taskId: string) => {
+  const handleDeleteTask = async (taskId: string) => {
     await deleteTask(taskId);
     toast.success('Task deleted');
   };
@@ -104,334 +117,429 @@ function BranchDrawerContent({ branch }: { branch: Branch }) {
     done: tasks.filter((t) => t.status === 'done').length,
   };
 
-  const tabs = [
-    { key: 'overview' as const, label: 'Overview', icon: GitBranch },
-    { key: 'tasks' as const, label: 'Tasks', icon: CheckCircle2, count: tasks.length },
-    { key: 'activity' as const, label: 'Activity', icon: Activity, count: activityLog.length },
-  ];
+  const filteredTasks = tasks.filter(t =>
+    t.title.toLowerCase().includes(taskSearch.toLowerCase()) ||
+    t.description?.toLowerCase().includes(taskSearch.toLowerCase())
+  );
 
   return (
     <div className="flex flex-col h-full">
-      {/* Branch header with color bar */}
-      <div className="relative">
-        <div className="h-1.5" style={{ backgroundColor: branchColor }} />
-        <div className="px-5 py-4 border-b border-[var(--gh-border-muted)] bg-[var(--gh-canvas-subtle)]">
-          <div className="flex items-center gap-3 mb-3">
+      {/* ——— Drawer Header ——— */}
+      <div className="relative shrink-0">
+        {/* Color bar */}
+        <div className="h-1" style={{ backgroundColor: branchColor }} />
+        
+        {/* Header content */}
+        <div className="px-5 py-4 border-b border-[var(--gh-border-muted)]">
+          {/* Top row: Branch name + actions */}
+          <div className="flex items-start justify-between gap-3 mb-3">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 mb-1">
+                <GitBranch size={16} style={{ color: branchColor }} className="shrink-0" />
+                <h2 className="text-base font-semibold text-[var(--gh-fg-default)] truncate">
+                  {branch.name}
+                </h2>
+              </div>
+              {branch.description && (
+                <p className="text-sm text-[var(--gh-fg-muted)] line-clamp-2">
+                  {branch.description}
+                </p>
+              )}
+            </div>
+
+            {/* Actions menu + Close */}
+            <div className="flex items-center gap-1 shrink-0">
+              <div className="relative">
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  onClick={() => setShowActionsMenu(!showActionsMenu)}
+                  className="h-8 w-8 p-0"
+                >
+                  <MoreHorizontal size={16} />
+                </Button>
+
+                <AnimatePresence>
+                  {showActionsMenu && (
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0.95, y: -4 }}
+                      animate={{ opacity: 1, scale: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.95, y: -4 }}
+                      className="absolute right-0 top-10 z-20 min-w-[160px] rounded-xl border border-[var(--gh-border-default)]
+                        bg-[var(--gh-overlay)] shadow-lg py-1"
+                    >
+                      <button
+                        onClick={() => { setShowActionsMenu(false); toast('Edit coming soon'); }}
+                        className="flex w-full items-center gap-2 px-3 py-2 text-[13px] text-[var(--gh-fg-default)]
+                          hover:bg-[var(--gh-canvas-subtle)] cursor-pointer"
+                      >
+                        <Pencil size={14} className="text-[var(--gh-fg-muted)]" />
+                        Edit branch
+                      </button>
+                      {branch.status === 'active' ? (
+                        <button
+                          onClick={() => { setShowActionsMenu(false); toast('Archive coming soon'); }}
+                          className="flex w-full items-center gap-2 px-3 py-2 text-[13px] text-[var(--gh-fg-default)]
+                            hover:bg-[var(--gh-canvas-subtle)] cursor-pointer"
+                        >
+                          <Archive size={14} className="text-[var(--gh-fg-muted)]" />
+                          Archive
+                        </button>
+                      ) : (
+                        <button
+                          onClick={() => { setShowActionsMenu(false); toast('Restore coming soon'); }}
+                          className="flex w-full items-center gap-2 px-3 py-2 text-[13px] text-[var(--gh-fg-default)]
+                            hover:bg-[var(--gh-canvas-subtle)] cursor-pointer"
+                        >
+                          <RotateCcw size={14} className="text-[var(--gh-fg-muted)]" />
+                          Restore
+                        </button>
+                      )}
+                      <Divider className="my-1" />
+                      <button
+                        onClick={() => { setShowActionsMenu(false); toast.error('Delete coming soon'); }}
+                        className="flex w-full items-center gap-2 px-3 py-2 text-[13px] text-[var(--gh-danger)]
+                          hover:bg-[var(--gh-danger-subtle)] cursor-pointer"
+                      >
+                        <Trash2 size={14} />
+                        Delete
+                      </button>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              <Button variant="ghost" size="xs" onClick={onClose} className="h-8 w-8 p-0">
+                <X size={16} />
+              </Button>
+            </div>
+          </div>
+
+          {/* Pills row */}
+          <div className="flex items-center gap-2 flex-wrap">
             <Badge variant={branch.status === 'active' ? 'success' : 'default'} dot>
               {branch.status}
             </Badge>
-            <span className="flex items-center gap-1.5 text-xs text-[var(--gh-fg-muted)]">
+            <Badge
+              variant="default"
+              className="capitalize"
+              style={{
+                borderColor: branchColor,
+                color: branchColor,
+                backgroundColor: `color-mix(in srgb, ${branchColor} 10%, transparent)`,
+              }}
+            >
+              {branchType}
+            </Badge>
+            <span className="flex items-center gap-1.5 text-xs text-[var(--gh-fg-muted)] ml-auto">
               <Clock size={12} />
               Updated {formatDistanceToNow(new Date(branch.updated_at), { addSuffix: true })}
             </span>
           </div>
-
-          {/* Assignees */}
-          <div className="flex items-center gap-3">
-            <span className="text-[11px] text-[var(--gh-fg-subtle)] uppercase tracking-wider font-medium">
-              Assignees
-            </span>
-            <div className="flex items-center -space-x-1.5">
-              {assignees.map((a) => (
-                <div
-                  key={a.id}
-                  className="h-6 w-6 rounded-full flex items-center justify-center text-[10px] font-semibold text-white border-2 border-[var(--gh-canvas-subtle)]"
-                  style={{ backgroundColor: a.color }}
-                  title={a.name}
-                >
-                  {a.initials}
-                </div>
-              ))}
-              <button className="h-6 w-6 rounded-full flex items-center justify-center text-[var(--gh-fg-subtle)]
-                bg-[var(--gh-canvas)] border border-dashed border-[var(--gh-border-default)]
-                hover:border-[var(--gh-fg-subtle)] hover:text-[var(--gh-fg-muted)] transition-colors cursor-pointer">
-                <Plus size={12} />
-              </button>
-            </div>
-          </div>
-
-          {/* Task stats */}
-          <div className="flex items-center gap-4 mt-3 pt-3 border-t border-[var(--gh-border-muted)]">
-            {(['todo', 'in_progress', 'done'] as const).map((s) => (
-              <div key={s} className="flex items-center gap-1.5 text-xs">
-                {s === 'todo' && <Circle size={13} className="text-[var(--gh-fg-subtle)]" />}
-                {s === 'in_progress' && <Loader2 size={13} className="text-[var(--gh-warning)]" />}
-                {s === 'done' && <CheckCircle2 size={13} className="text-[var(--gh-success)]" />}
-                <span className="text-[var(--gh-fg-muted)] font-medium">{counts[s]}</span>
-                <span className="text-[var(--gh-fg-subtle)] text-[11px]">
-                  {s === 'todo' ? 'To Do' : s === 'in_progress' ? 'In Progress' : 'Done'}
-                </span>
-              </div>
-            ))}
-          </div>
         </div>
       </div>
 
-      {/* Tabs */}
-      <div className="flex border-b border-[var(--gh-border-muted)] px-5 bg-[var(--gh-canvas)]">
-        {tabs.map(({ key, label, icon: Icon, count }) => (
-          <button
-            key={key}
-            onClick={() => setActiveTab(key)}
-            className={`
-              flex items-center gap-2 px-4 py-3 text-[13px] font-medium transition-colors cursor-pointer
-              border-b-2 -mb-[1px]
-              ${activeTab === key
-                ? 'border-[var(--gh-fg-default)] text-[var(--gh-fg-default)]'
-                : 'border-transparent text-[var(--gh-fg-muted)] hover:text-[var(--gh-fg-default)]'
-              }
-            `}
-          >
-            <Icon size={14} />
-            {label}
-            {count !== undefined && (
-              <span className="text-[11px] px-1.5 py-0.5 rounded-full bg-[var(--gh-canvas-subtle)]">
-                {count}
-              </span>
-            )}
-          </button>
-        ))}
-      </div>
+      {/* ——— Tabs ——— */}
+      <Tabs defaultTab="overview" className="flex-1 flex flex-col overflow-hidden">
+        <TabList className="px-5 shrink-0">
+          <TabTrigger value="overview" icon={<GitBranch size={14} />}>
+            Overview
+          </TabTrigger>
+          <TabTrigger value="tasks" icon={<CheckCircle2 size={14} />} count={tasks.length}>
+            Tasks
+          </TabTrigger>
+          <TabTrigger value="activity" icon={<Activity size={14} />} count={activityLog.length}>
+            Activity
+          </TabTrigger>
+        </TabList>
 
-      {/* Tab content */}
-      <div className="flex-1 overflow-y-auto">
-        <AnimatePresence mode="wait">
-          {activeTab === 'overview' && (
-            <motion.div
-              key="overview"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              className="px-5 py-4"
-            >
-              <div className="space-y-4">
+        <div className="flex-1 overflow-y-auto">
+          {/* ——— Overview Tab ——— */}
+          <TabContent value="overview" className="space-y-4">
+            {/* Description Panel */}
+            <Panel>
+              <SectionTitle className="mb-2">Description</SectionTitle>
+              <p className="text-sm text-[var(--gh-fg-default)] leading-relaxed">
+                {branch.description || 'No description provided.'}
+              </p>
+            </Panel>
+
+            {/* Metadata Panel */}
+            <Panel>
+              <SectionTitle className="mb-3">Details</SectionTitle>
+              <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="text-[11px] text-[var(--gh-fg-subtle)] uppercase tracking-wider font-medium block mb-1.5">
-                    Description
-                  </label>
-                  <p className="text-sm text-[var(--gh-fg-default)] leading-relaxed">
-                    {branch.description || 'No description provided.'}
+                  <p className="text-xs text-[var(--gh-fg-subtle)] mb-1">Created</p>
+                  <p className="text-sm text-[var(--gh-fg-default)]">
+                    {format(new Date(branch.created_at), 'MMM d, yyyy')}
                   </p>
                 </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
-                    <label className="text-[11px] text-[var(--gh-fg-subtle)] uppercase tracking-wider font-medium block mb-1.5">
-                      Created
-                    </label>
-                    <p className="text-sm text-[var(--gh-fg-muted)]">
-                      {format(new Date(branch.created_at), 'MMM d, yyyy')}
-                    </p>
-                  </div>
-                  <div>
-                    <label className="text-[11px] text-[var(--gh-fg-subtle)] uppercase tracking-wider font-medium block mb-1.5">
-                      Last Updated
-                    </label>
-                    <p className="text-sm text-[var(--gh-fg-muted)]">
-                      {format(new Date(branch.updated_at), 'MMM d, yyyy')}
-                    </p>
-                  </div>
-                </div>
-
                 <div>
-                  <label className="text-[11px] text-[var(--gh-fg-subtle)] uppercase tracking-wider font-medium block mb-1.5">
-                    Branch Type
-                  </label>
-                  <div className="flex items-center gap-2">
-                    <span
-                      className="h-3 w-3 rounded-full"
-                      style={{ backgroundColor: branchColor }}
-                    />
-                    <span className="text-sm text-[var(--gh-fg-muted)]">
-                      {branch.name.includes('/') ? branch.name.split('/')[0] : 'main'}
-                    </span>
+                  <p className="text-xs text-[var(--gh-fg-subtle)] mb-1">Last Updated</p>
+                  <p className="text-sm text-[var(--gh-fg-default)]">
+                    {format(new Date(branch.updated_at), 'MMM d, yyyy')}
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-[var(--gh-fg-subtle)] mb-1">Source Branch</p>
+                  <div className="flex items-center gap-1.5">
+                    <GitBranch size={12} className="text-[var(--node-main)]" />
+                    <span className="text-sm text-[var(--gh-fg-default)]">main</span>
+                  </div>
+                </div>
+                <div>
+                  <p className="text-xs text-[var(--gh-fg-subtle)] mb-1">Branch Type</p>
+                  <div className="flex items-center gap-1.5">
+                    <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: branchColor }} />
+                    <span className="text-sm text-[var(--gh-fg-default)] capitalize">{branchType}</span>
                   </div>
                 </div>
               </div>
-            </motion.div>
-          )}
+            </Panel>
 
-          {activeTab === 'tasks' && (
-            <motion.div
-              key="tasks"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              className="px-5 py-4"
-            >
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-sm font-semibold text-[var(--gh-fg-default)]">
-                  Tasks
-                </h3>
-                <Button variant="ghost" size="sm" onClick={() => setShowAdd(!showAdd)}>
-                  <Plus size={14} />
-                  Add Task
-                </Button>
-              </div>
-
-              {/* Create task form */}
-              <AnimatePresence>
-                {showAdd && (
-                  <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    className="overflow-hidden mb-4"
+            {/* Assignees Panel */}
+            <Panel>
+              <SectionTitle className="mb-3">Assignees</SectionTitle>
+              <div className="flex items-center gap-2 flex-wrap">
+                {assignees.map((a) => (
+                  <div
+                    key={a.id}
+                    className="flex items-center gap-2 px-2 py-1 rounded-lg bg-[var(--gh-canvas)] border border-[var(--gh-border-muted)]"
                   >
-                    <div className="rounded-xl border border-[var(--gh-border-default)] bg-[var(--gh-canvas-subtle)] p-4 space-y-3">
-                      <Input
-                        placeholder="Task title…"
-                        value={newTitle}
-                        onChange={(e) => setNewTitle(e.target.value)}
-                        autoFocus
-                      />
-                      <Textarea
-                        placeholder="Description (optional)"
-                        value={newDesc}
-                        onChange={(e) => setNewDesc(e.target.value)}
-                        rows={2}
-                      />
-                      <div className="flex items-center gap-3">
-                        <div className="flex items-center gap-2 flex-1">
-                          <CalendarDays size={14} className="text-[var(--gh-fg-subtle)]" />
-                          <input
-                            type="date"
-                            value={newDueDate}
-                            onChange={(e) => setNewDueDate(e.target.value)}
-                            className="h-8 px-2 rounded-md border border-[var(--gh-border-default)]
-                              bg-[var(--gh-canvas)] text-xs text-[var(--gh-fg-muted)]
-                              focus:outline-none focus:ring-2 focus:ring-[var(--gh-fg-subtle)]"
-                          />
-                        </div>
-                        <div className="flex gap-2">
-                          <Button variant="ghost" size="sm" onClick={() => setShowAdd(false)}>
-                            Cancel
-                          </Button>
-                          <Button variant="primary" size="sm" loading={creating} onClick={handleCreate}>
-                            Create
-                          </Button>
-                        </div>
+                    <div
+                      className="h-6 w-6 rounded-full flex items-center justify-center text-[10px] font-semibold text-white"
+                      style={{ backgroundColor: a.color }}
+                    >
+                      {a.initials}
+                    </div>
+                    <span className="text-sm text-[var(--gh-fg-default)]">{a.name}</span>
+                  </div>
+                ))}
+                <button className="flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs
+                  text-[var(--gh-fg-muted)] border border-dashed border-[var(--gh-border-default)]
+                  hover:border-[var(--gh-fg-subtle)] hover:text-[var(--gh-fg-default)] transition-colors cursor-pointer">
+                  <Plus size={12} />
+                  Add
+                </button>
+              </div>
+            </Panel>
+
+            {/* Task Stats Panel */}
+            <Panel>
+              <SectionTitle className="mb-3">Task Progress</SectionTitle>
+              <div className="flex items-center gap-6">
+                {([
+                  { key: 'todo', label: 'To Do', icon: Circle, color: 'var(--gh-fg-subtle)' },
+                  { key: 'in_progress', label: 'In Progress', icon: Loader2, color: 'var(--gh-warning)' },
+                  { key: 'done', label: 'Done', icon: CheckCircle2, color: 'var(--gh-success)' },
+                ] as const).map(({ key, label, icon: Icon, color }) => (
+                  <div key={key} className="flex items-center gap-2">
+                    <Icon size={16} style={{ color }} className={key === 'in_progress' ? 'animate-spin' : ''} />
+                    <div>
+                      <p className="text-lg font-semibold text-[var(--gh-fg-default)]">{counts[key]}</p>
+                      <p className="text-xs text-[var(--gh-fg-muted)]">{label}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </Panel>
+          </TabContent>
+
+          {/* ——— Tasks Tab ——— */}
+          <TabContent value="tasks" className="space-y-4">
+            {/* Toolbar */}
+            <div className="flex items-center gap-3">
+              <Button variant="secondary" size="sm" onClick={() => setShowAddTask(!showAddTask)}>
+                <Plus size={14} />
+                New task
+              </Button>
+              <div className="flex-1 relative">
+                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--gh-fg-subtle)]" />
+                <input
+                  type="text"
+                  value={taskSearch}
+                  onChange={(e) => setTaskSearch(e.target.value)}
+                  placeholder="Search tasks..."
+                  className="w-full h-8 pl-9 pr-3 rounded-lg text-sm
+                    border border-[var(--gh-border-default)] bg-[var(--gh-canvas)]
+                    text-[var(--gh-fg-default)] placeholder:text-[var(--gh-fg-subtle)]
+                    focus:outline-none focus:ring-2 focus:ring-[var(--gh-accent)]"
+                />
+              </div>
+            </div>
+
+            {/* Create task form */}
+            <AnimatePresence>
+              {showAddTask && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  className="overflow-hidden"
+                >
+                  <Panel className="space-y-3">
+                    <Input
+                      placeholder="Task title..."
+                      value={newTitle}
+                      onChange={(e) => setNewTitle(e.target.value)}
+                      autoFocus
+                    />
+                    <Textarea
+                      placeholder="Description (optional)"
+                      value={newDesc}
+                      onChange={(e) => setNewDesc(e.target.value)}
+                      rows={2}
+                    />
+                    <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-2 flex-1">
+                        <CalendarDays size={14} className="text-[var(--gh-fg-subtle)]" />
+                        <input
+                          type="date"
+                          value={newDueDate}
+                          onChange={(e) => setNewDueDate(e.target.value)}
+                          className="h-8 px-3 rounded-lg border border-[var(--gh-border-default)]
+                            bg-[var(--gh-canvas)] text-xs text-[var(--gh-fg-default)]
+                            focus:outline-none focus:ring-2 focus:ring-[var(--gh-accent)]"
+                        />
+                      </div>
+                      <div className="flex gap-2">
+                        <Button variant="ghost" size="sm" onClick={() => setShowAddTask(false)}>
+                          Cancel
+                        </Button>
+                        <Button variant="primary" size="sm" loading={creating} onClick={handleCreateTask}>
+                          Create
+                        </Button>
                       </div>
                     </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
+                  </Panel>
+                </motion.div>
+              )}
+            </AnimatePresence>
 
-              {loading ? (
-                <div className="flex items-center justify-center py-12">
-                  <Loader2 size={20} className="animate-spin text-[var(--gh-fg-subtle)]" />
+            {/* Task list */}
+            {loading ? (
+              <div className="flex items-center justify-center py-16">
+                <Loader2 size={24} className="animate-spin text-[var(--gh-fg-subtle)]" />
+              </div>
+            ) : filteredTasks.length === 0 ? (
+              <div className="py-16 text-center">
+                <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-[var(--gh-canvas-subtle)] mb-3">
+                  <CheckCircle2 size={24} className="text-[var(--gh-fg-subtle)]" />
                 </div>
-              ) : tasks.length === 0 ? (
-                <div className="py-12 text-center">
-                  <AlertCircle size={28} className="mx-auto mb-3 text-[var(--gh-fg-subtle)]" />
-                  <p className="text-sm text-[var(--gh-fg-muted)]">No tasks yet</p>
-                  <p className="text-xs text-[var(--gh-fg-subtle)] mt-1">
-                    Click "Add Task" to create your first task
-                  </p>
-                </div>
-              ) : (
-                <div className="space-y-2">
-                  <AnimatePresence>
-                    {tasks.map((task) => (
-                      <motion.div
-                        key={task.id}
-                        layout
-                        initial={{ opacity: 0, x: -10 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: 10, scale: 0.95 }}
-                        className={`
-                          group flex items-start gap-3 rounded-xl
-                          border border-[var(--gh-border-muted)] bg-[var(--gh-canvas)]
-                          hover:border-[var(--gh-border-default)] hover:shadow-sm
-                          px-4 py-3 transition-all
-                          ${task.status === 'done' ? 'opacity-60' : ''}
-                        `}
+                <p className="text-sm font-medium text-[var(--gh-fg-default)]">
+                  {tasks.length === 0 ? 'No tasks yet' : 'No matching tasks'}
+                </p>
+                <p className="text-xs text-[var(--gh-fg-muted)] mt-1">
+                  {tasks.length === 0 ? 'Click "New task" to create your first task' : 'Try a different search term'}
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                <AnimatePresence>
+                  {filteredTasks.map((task) => (
+                    <motion.div
+                      key={task.id}
+                      layout
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.95 }}
+                      className={`
+                        group flex items-start gap-3 rounded-xl
+                        border border-[var(--gh-border-muted)] bg-[var(--gh-canvas)]
+                        hover:border-[var(--gh-border-default)] hover:shadow-sm
+                        p-4 transition-all
+                        ${task.status === 'done' ? 'opacity-60' : ''}
+                      `}
+                    >
+                      {/* Status toggle */}
+                      <button
+                        onClick={() => cycleStatus(task.id, task.status)}
+                        className="mt-0.5 shrink-0 cursor-pointer transition-transform hover:scale-110"
+                        title="Click to change status"
                       >
-                        <button
-                          onClick={() => cycleStatus(task.id, task.status)}
-                          className="mt-0.5 shrink-0 cursor-pointer transition-transform hover:scale-110"
-                          title="Cycle status"
-                        >
-                          {task.status === 'todo' && <Circle size={18} className="text-[var(--gh-fg-subtle)]" />}
-                          {task.status === 'in_progress' && <Loader2 size={18} className="text-[var(--gh-warning)] animate-spin" />}
-                          {task.status === 'done' && <CheckCircle2 size={18} className="text-[var(--gh-success)]" />}
-                        </button>
+                        {task.status === 'todo' && <Circle size={20} className="text-[var(--gh-fg-subtle)]" />}
+                        {task.status === 'in_progress' && <Loader2 size={20} className="text-[var(--gh-warning)] animate-spin" />}
+                        {task.status === 'done' && <CheckCircle2 size={20} className="text-[var(--gh-success)]" />}
+                      </button>
 
-                        <div className="flex-1 min-w-0">
-                          <p className={`text-sm font-medium text-[var(--gh-fg-default)] leading-snug
-                            ${task.status === 'done' ? 'line-through' : ''}`}>
-                            {task.title}
+                      {/* Task content */}
+                      <div className="flex-1 min-w-0">
+                        <p className={`text-sm font-medium text-[var(--gh-fg-default)] leading-snug
+                          ${task.status === 'done' ? 'line-through' : ''}`}>
+                          {task.title}
+                        </p>
+                        {task.description && (
+                          <p className="text-xs text-[var(--gh-fg-muted)] line-clamp-2 mt-1 leading-relaxed">
+                            {task.description}
                           </p>
-                          {task.description && (
-                            <p className="text-xs text-[var(--gh-fg-muted)] line-clamp-2 mt-1">
-                              {task.description}
-                            </p>
+                        )}
+                        <div className="flex items-center gap-2 mt-2.5">
+                          <StatusChip status={task.status} size="sm" />
+                          {task.priority === 'high' && (
+                            <Badge variant="danger">High</Badge>
                           )}
-                          <div className="flex items-center gap-2 mt-2">
-                            <StatusChip status={task.status} size="sm" />
-                            {task.priority === 'high' && (
-                              <Badge variant="danger">High</Badge>
-                            )}
+                          {/* Assignee placeholder */}
+                          <div className="ml-auto flex items-center gap-1.5">
+                            <div className="h-5 w-5 rounded-full bg-[var(--gh-canvas-subtle)] flex items-center justify-center">
+                              <User size={10} className="text-[var(--gh-fg-subtle)]" />
+                            </div>
                           </div>
                         </div>
-
-                        <button
-                          onClick={() => handleDelete(task.id)}
-                          className="shrink-0 p-1.5 rounded-lg text-[var(--gh-fg-subtle)]
-                            hover:text-[var(--gh-danger)] hover:bg-[var(--gh-danger-subtle)]
-                            opacity-0 group-hover:opacity-100 transition-all cursor-pointer"
-                        >
-                          <Trash2 size={14} />
-                        </button>
-                      </motion.div>
-                    ))}
-                  </AnimatePresence>
-                </div>
-              )}
-            </motion.div>
-          )}
-
-          {activeTab === 'activity' && (
-            <motion.div
-              key="activity"
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              className="px-5 py-4"
-            >
-              <h3 className="text-sm font-semibold text-[var(--gh-fg-default)] mb-4">
-                Activity Log
-              </h3>
-
-              <div className="relative">
-                {/* Timeline line */}
-                <div className="absolute left-3 top-2 bottom-2 w-px bg-[var(--gh-border-default)]" />
-
-                <div className="space-y-4">
-                  {activityLog.map((item) => (
-                    <div key={item.id} className="flex gap-4 relative">
-                      <div className="shrink-0 w-6 h-6 rounded-full bg-[var(--gh-canvas-subtle)] border border-[var(--gh-border-default)]
-                        flex items-center justify-center z-10">
-                        <Activity size={12} className="text-[var(--gh-fg-subtle)]" />
                       </div>
-                      <div className="flex-1 pb-4">
-                        <p className="text-sm text-[var(--gh-fg-default)]">{item.action}</p>
-                        <div className="flex items-center gap-2 mt-1">
-                          <span className="text-xs text-[var(--gh-fg-muted)]">{item.user}</span>
-                          <span className="text-xs text-[var(--gh-fg-subtle)]">•</span>
-                          <span className="text-xs text-[var(--gh-fg-subtle)]">
-                            {formatDistanceToNow(new Date(item.time), { addSuffix: true })}
-                          </span>
+
+                      {/* Delete button */}
+                      <button
+                        onClick={() => handleDeleteTask(task.id)}
+                        className="shrink-0 p-2 rounded-lg text-[var(--gh-fg-subtle)]
+                          hover:text-[var(--gh-danger)] hover:bg-[var(--gh-danger-subtle)]
+                          opacity-0 group-hover:opacity-100 transition-all cursor-pointer"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </motion.div>
+                  ))}
+                </AnimatePresence>
+              </div>
+            )}
+          </TabContent>
+
+          {/* ——— Activity Tab ——— */}
+          <TabContent value="activity">
+            <Panel padding="none">
+              <div className="px-4 py-3 border-b border-[var(--gh-border-muted)]">
+                <SectionTitle>Activity Log</SectionTitle>
+              </div>
+              <div className="p-4">
+                <div className="relative">
+                  {/* Timeline line */}
+                  <div className="absolute left-3 top-2 bottom-2 w-px bg-[var(--gh-border-default)]" />
+
+                  <div className="space-y-4">
+                    {activityLog.map((item, index) => (
+                      <div key={item.id} className="flex gap-4 relative">
+                        <div className="shrink-0 w-6 h-6 rounded-full bg-[var(--gh-canvas)] border border-[var(--gh-border-default)]
+                          flex items-center justify-center z-10">
+                          <Activity size={12} className="text-[var(--gh-fg-subtle)]" />
+                        </div>
+                        <div className={`flex-1 ${index < activityLog.length - 1 ? 'pb-4' : ''}`}>
+                          <p className="text-sm text-[var(--gh-fg-default)]">{item.action}</p>
+                          <div className="flex items-center gap-2 mt-1">
+                            <span className="text-xs text-[var(--gh-fg-muted)]">{item.user}</span>
+                            <span className="text-xs text-[var(--gh-fg-subtle)]">•</span>
+                            <span className="text-xs text-[var(--gh-fg-subtle)]">
+                              {formatDistanceToNow(new Date(item.time), { addSuffix: true })}
+                            </span>
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
+            </Panel>
+          </TabContent>
+        </div>
+      </Tabs>
     </div>
   );
 }
