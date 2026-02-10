@@ -1,0 +1,1076 @@
+================================================================================
+                         GITTREE - SYSTEM ARCHITECTURE
+                    Complete Technical Documentation v2.0
+================================================================================
+
+Table of Contents:
+  1. Overview
+  2. Technology Stack
+  3. Project Structure
+  4. Core Architecture
+  5. State Management
+  6. Data Layer & Services
+  7. Component Hierarchy
+  8. Routing System
+  9. Authentication Flow
+  10. Database Schema
+  11. Styling System (Design System v2.0)
+  12. Utility Layer
+  13. Key Features Implementation
+  14. Performance Optimizations
+  15. Deployment Configuration
+
+================================================================================
+1. OVERVIEW
+================================================================================
+
+GitTree is a visual Git branch management and task tracking application. It 
+provides a graph-based visualization of branches, task management per branch,
+and a dashboard for monitoring progress.
+
+Key Features:
+  • Interactive branch graph visualization (React Flow)
+  • Per-branch task management (todo/in-progress/done)
+  • Dashboard with statistics and charts
+  • Command palette for quick navigation (Cmd+K)
+  • Dark/light theme with system preference detection
+  • Responsive design for desktop and mobile
+  • Demo mode with mock data (no backend required)
+
+================================================================================
+2. TECHNOLOGY STACK
+================================================================================
+
+FRONTEND FRAMEWORK
+──────────────────
+  • React 19          - UI library with concurrent features
+  • TypeScript 5      - Static typing and enhanced IDE support
+  • Vite 7            - Build tool with HMR (Hot Module Replacement)
+
+STYLING
+───────
+  • Tailwind CSS 4    - Utility-first CSS framework
+  • CSS Custom Props  - Design tokens via CSS variables
+  • Framer Motion     - Animation library for smooth transitions
+
+STATE MANAGEMENT
+────────────────
+  • Zustand           - Lightweight global state management
+  • React Hooks       - Local component state (useState, useCallback)
+  • Context API       - Theme and auth contexts
+
+DATA VISUALIZATION
+──────────────────
+  • @xyflow/react     - Interactive node-based graph visualization
+  • Recharts          - Charts library (Bar, Pie, Area charts)
+
+BACKEND (Optional)
+──────────────────
+  • Supabase          - PostgreSQL database with real-time subscriptions
+  • Row Level Security- Built-in authentication and authorization
+  • Demo Mode         - Works without backend using mock data
+
+UTILITIES
+─────────
+  • date-fns          - Date formatting and manipulation
+  • react-hot-toast   - Toast notifications
+  • lucide-react      - Icon library (consistent, tree-shakeable)
+
+================================================================================
+3. PROJECT STRUCTURE
+================================================================================
+
+/home/ali-ayyad/GITTREE/
+│
+├── src/
+│   ├── App.tsx                 # Root component with providers
+│   ├── main.tsx                # Entry point, React DOM render
+│   │
+│   ├── components/
+│   │   ├── layout/
+│   │   │   ├── AppLayout.tsx   # Main layout wrapper
+│   │   │   ├── Header.tsx      # Top navigation bar
+│   │   │   ├── Sidebar.tsx     # Left navigation sidebar
+│   │   │   └── index.ts        # Barrel exports
+│   │   │
+│   │   ├── branches/
+│   │   │   ├── BranchList.tsx  # Grid of branch cards
+│   │   │   ├── BranchCard.tsx  # Individual branch card
+│   │   │   ├── BranchDrawer.tsx# Branch details side panel
+│   │   │   ├── CreateBranchModal.tsx
+│   │   │   └── index.ts        # Barrel exports
+│   │   │
+│   │   ├── tasks/
+│   │   │   ├── TaskList.tsx    # Task list with CRUD
+│   │   │   ├── TaskDetailsDrawer.tsx  # Notion-style task panel
+│   │   │   ├── CreateTaskModal.tsx
+│   │   │   └── index.ts        # Barrel exports
+│   │   │
+│   │   └── ui/
+│   │       ├── Button.tsx      # Reusable button component
+│   │       ├── Badge.tsx       # Status/label badges
+│   │       ├── Card.tsx        # Card container (NEW)
+│   │       ├── Panel.tsx       # Panel container with tabs
+│   │       ├── Input.tsx       # Form input components
+│   │       ├── Drawer.tsx      # Slide-out drawer
+│   │       ├── Modal.tsx       # Modal dialog
+│   │       ├── Skeleton.tsx    # Loading placeholders
+│   │       ├── TaskRow.tsx     # Task list item
+│   │       ├── FilterBar.tsx   # Segmented filter pills
+│   │       ├── EmptyState.tsx  # Empty state placeholder
+│   │       ├── CommandPalette.tsx  # Global Cmd+K search
+│   │       └── index.ts        # Barrel exports
+│   │
+│   ├── pages/
+│   │   ├── GraphView.tsx       # Branch graph visualization
+│   │   ├── Dashboard.tsx       # Statistics and overview
+│   │   ├── BranchDetail.tsx    # Single branch view
+│   │   ├── TasksPage.tsx       # All tasks across branches
+│   │   ├── RepositoryTree.tsx  # File tree viewer
+│   │   ├── Login.tsx           # Authentication page
+│   │   └── Signup.tsx          # Registration page
+│   │
+│   ├── hooks/
+│   │   ├── useBranches.ts      # Branch CRUD operations
+│   │   ├── useTasks.ts         # Task CRUD operations
+│   │   ├── useStore.ts         # Zustand global store
+│   │   └── index.ts            # Barrel exports
+│   │
+│   ├── services/               # NEW - Service layer
+│   │   ├── api/
+│   │   │   ├── branches.service.ts  # Branch API operations
+│   │   │   ├── tasks.service.ts     # Task API operations
+│   │   │   └── index.ts
+│   │   └── index.ts
+│   │
+│   ├── utils/                  # NEW - Utility functions
+│   │   ├── date/
+│   │   │   ├── formatRelativeTime.ts  # Date formatting helpers
+│   │   │   └── index.ts
+│   │   ├── helpers/
+│   │   │   ├── calculateStats.ts      # Statistics calculations
+│   │   │   ├── sortUtils.ts           # Sorting utilities
+│   │   │   └── index.ts
+│   │   ├── validation/
+│   │   │   ├── branchValidation.ts    # Branch name validation
+│   │   │   ├── taskValidation.ts      # Task validation
+│   │   │   └── index.ts
+│   │   ├── constants.ts        # App-wide constants
+│   │   └── index.ts            # Barrel exports
+│   │
+│   ├── contexts/
+│   │   ├── AuthContext.tsx     # Authentication state
+│   │   └── ThemeContext.tsx    # Theme management
+│   │
+│   ├── lib/
+│   │   ├── supabase.ts         # Supabase client config
+│   │   └── mock-tree.ts        # Mock file tree data
+│   │
+│   ├── types/
+│   │   └── database.ts         # TypeScript type definitions
+│   │
+│   └── index.css               # Global styles & Design tokens v2.0
+│
+├── public/                     # Static assets
+├── dist/                       # Production build output
+│
+├── package.json                # Dependencies and scripts
+├── vite.config.ts              # Vite configuration
+├── tailwind.config.js          # Tailwind configuration
+├── tsconfig.json               # TypeScript configuration
+├── vercel.json                 # Vercel deployment config
+│
+├── README.md                   # Project documentation
+├── GIT_BRANCHING_STRATEGY.txt  # Branch naming conventions
+└── SYSTEM_ARCHITECTURE.txt     # This file
+
+================================================================================
+4. CORE ARCHITECTURE
+================================================================================
+
+APPLICATION FLOW
+────────────────
+
+  ┌─────────────────────────────────────────────────────────────────────────┐
+  │                              App.tsx                                     │
+  │  ┌───────────────────────────────────────────────────────────────────┐  │
+  │  │                      BrowserRouter                                 │  │
+  │  │  ┌─────────────────────────────────────────────────────────────┐  │  │
+  │  │  │                   ThemeProvider                              │  │  │
+  │  │  │  ┌───────────────────────────────────────────────────────┐  │  │  │
+  │  │  │  │                 AuthProvider                           │  │  │  │
+  │  │  │  │  ┌─────────────────────────────────────────────────┐  │  │  │  │
+  │  │  │  │  │                  Routes                          │  │  │  │  │
+  │  │  │  │  │                                                  │  │  │  │  │
+  │  │  │  │  │   /           → AppLayout + GraphView            │  │  │  │  │
+  │  │  │  │  │   /dashboard  → AppLayout + Dashboard            │  │  │  │  │
+  │  │  │  │  │   /branches   → AppLayout + BranchList           │  │  │  │  │
+  │  │  │  │  │   /branches/:id → AppLayout + BranchDetail       │  │  │  │  │
+  │  │  │  │  │   /tasks      → AppLayout + TasksPage            │  │  │  │  │
+  │  │  │  │  │   /tree       → AppLayout + RepositoryTree       │  │  │  │  │
+  │  │  │  │  │   /login      → Login                            │  │  │  │  │
+  │  │  │  │  │   /signup     → Signup                           │  │  │  │  │
+  │  │  │  │  └─────────────────────────────────────────────────┘  │  │  │  │
+  │  │  │  └───────────────────────────────────────────────────────┘  │  │  │
+  │  │  └─────────────────────────────────────────────────────────────┘  │  │
+  │  └───────────────────────────────────────────────────────────────────┘  │
+  └─────────────────────────────────────────────────────────────────────────┘
+
+APPLAYOUT STRUCTURE
+───────────────────
+
+  ┌─────────────────────────────────────────────────────────────────────────┐
+  │ Header                                                      [Theme] [User]│
+  ├─────────────┬───────────────────────────────────────────────────────────┤
+  │             │                                                           │
+  │  Sidebar    │                    Main Content                           │
+  │             │                                                           │
+  │  [Graph]    │    ┌─────────────────────────────────────────────────┐   │
+  │  [Dashboard]│    │                                                 │   │
+  │  [Branches] │    │            <Outlet /> (Page Component)          │   │
+  │  [Tasks]    │    │                                                 │   │
+  │  [Repo]     │    │                                                 │   │
+  │             │    └─────────────────────────────────────────────────┘   │
+  │  ───────    │                                                           │
+  │  [Theme]    │                                                           │
+  │  [Settings] │                                                           │
+  │  [Collapse] │                                                           │
+  │             │                                                           │
+  └─────────────┴───────────────────────────────────────────────────────────┘
+  
+  + CommandPalette (Cmd+K overlay)
+  + CreateBranchModal (global modal)
+  + Toaster (notifications)
+
+================================================================================
+5. STATE MANAGEMENT
+================================================================================
+
+ZUSTAND STORE (useStore.ts)
+───────────────────────────
+
+The global store manages:
+
+  interface StoreState {
+    // Data
+    branches: Branch[];
+    tasks: Record<string, Task[]>;  // Keyed by branch_id
+    
+    // Loading states
+    branchesLoading: boolean;
+    tasksLoading: Record<string, boolean>;
+    
+    // Errors
+    branchesError: string | null;
+    tasksError: Record<string, string | null>;
+    
+    // UI state
+    selectedBranchId: string | null;
+    selectedTaskId: string | null;
+    sidebarCollapsed: boolean;
+    
+    // Computed stats
+    stats: {
+      totalBranches: number;
+      activeBranches: number;
+      totalTasks: number;
+      todoTasks: number;
+      inProgressTasks: number;
+      doneTasks: number;
+      completionRate: number;
+    };
+  }
+
+Store Actions:
+  • setBranches, addBranch, updateBranch, removeBranch
+  • setTasks, addTask, updateTask, removeTask, moveTask
+  • selectBranch, selectTask, toggleSidebar
+  • recalculateStats (auto-called on data changes)
+
+Selectors (for memoization):
+  • selectBranches, selectActiveBranches, selectArchivedBranches
+  • selectBranchById(id), selectTasksByBranch(branchId)
+  • selectAllTasks, selectRecentTasks(limit)
+  • selectStats
+
+CONTEXT PROVIDERS
+─────────────────
+
+ThemeContext:
+  • theme: 'light' | 'dark'
+  • toggleTheme(): void
+  • Persists to localStorage
+  • Applies .dark class to <html>
+
+AuthContext:
+  • user: User | null
+  • loading: boolean
+  • signIn(email, password): Promise
+  • signUp(email, password): Promise  
+  • signOut(): Promise
+  • Integrates with Supabase Auth
+
+================================================================================
+6. DATA LAYER & SERVICES
+================================================================================
+
+SERVICES LAYER (NEW)
+────────────────────
+
+The services layer provides a clean separation between UI and data operations:
+
+  src/services/
+  ├── api/
+  │   ├── branches.service.ts   # Branch CRUD operations
+  │   ├── tasks.service.ts      # Task CRUD operations
+  │   └── index.ts
+  └── index.ts
+
+BRANCHES SERVICE
+────────────────
+
+  // src/services/api/branches.service.ts
+  
+  export const branchesService = {
+    getAll(): Promise<ServiceResponse<Branch[]>>;
+    getById(id: string): Promise<ServiceResponse<Branch>>;
+    create(branch: Pick<Branch, 'name' | 'description'>): Promise<ServiceResponse<Branch>>;
+    update(id: string, updates: Partial<Branch>): Promise<ServiceResponse<Branch>>;
+    delete(id: string): Promise<ServiceResponse<null>>;
+    archive(id: string): Promise<ServiceResponse<Branch>>;
+    restore(id: string): Promise<ServiceResponse<Branch>>;
+  };
+
+TASKS SERVICE
+─────────────
+
+  // src/services/api/tasks.service.ts
+  
+  export const tasksService = {
+    getByBranch(branchId: string): Promise<ServiceResponse<Task[]>>;
+    getAll(): Promise<ServiceResponse<Task[]>>;
+    getById(id: string): Promise<ServiceResponse<Task>>;
+    create(branchId: string, task: TaskInput): Promise<ServiceResponse<Task>>;
+    update(id: string, updates: Partial<Task>): Promise<ServiceResponse<Task>>;
+    updateStatus(id: string, status: TaskStatus): Promise<ServiceResponse<Task>>;
+    delete(id: string): Promise<ServiceResponse<null>>;
+    reorder(branchId: string, taskId: string, newPosition: number): Promise<ServiceResponse<null>>;
+  };
+
+useBranches() HOOK
+──────────────────
+
+Returns:
+  {
+    branches: Branch[];
+    loading: boolean;
+    error: string | null;
+    createBranch: (name, description) => Promise<{data, error}>;
+    updateBranch: (id, updates) => Promise<{error}>;
+    deleteBranch: (id) => Promise<{error}>;
+    refetch: () => Promise<void>;
+  }
+
+Data Flow:
+  1. On mount: fetchBranches() called
+  2. If Supabase configured → query 'branches' table
+  3. If demo mode → return demoBranches mock data
+  4. State updated via setBranches
+  5. CRUD operations update local state optimistically
+
+useTasks(branchId) HOOK
+───────────────────────
+
+Returns:
+  {
+    tasks: Task[];
+    loading: boolean;
+    error: string | null;
+    createTask: (title, description, priority) => Promise<{data, error}>;
+    updateTask: (taskId, updates) => Promise<{error}>;
+    deleteTask: (taskId) => Promise<{error}>;
+    updateTaskStatus: (taskId, status) => Promise<{error}>;
+    refetch: () => Promise<void>;
+  }
+
+DEMO MODE DETECTION
+───────────────────
+
+  // lib/supabase.ts
+  export const isSupabaseConfigured = 
+    SUPABASE_URL !== 'your-project-url' && 
+    SUPABASE_KEY !== 'your-anon-key';
+
+When isSupabaseConfigured is false:
+  • Hooks return mock data (demoBranches, demoTasks)
+  • CRUD operations update in-memory state
+  • No network requests made
+  • Full functionality without backend
+
+================================================================================
+7. COMPONENT HIERARCHY
+================================================================================
+
+GRAPH VIEW (/)
+──────────────
+
+  GraphView
+  └── ReactFlowProvider
+      └── GraphInner
+          ├── Controls (New branch, Search, Fit view)
+          ├── Info Card (branch count)
+          ├── Legend (color meanings)
+          ├── ReactFlow
+          │   ├── MainNode (main branch circle)
+          │   ├── BranchNode[] (branch cards)
+          │   ├── Edge[] (connecting lines)
+          │   ├── Background (dot grid)
+          │   ├── Controls (zoom/pan)
+          │   └── MiniMap
+          ├── ContextMenu (right-click)
+          ├── BranchDrawer (side panel)
+          └── CreateBranchModal
+
+DASHBOARD (/dashboard)
+──────────────────────
+
+  Dashboard
+  ├── Welcome Header + Quick Actions
+  ├── Stat Cards (4x grid)
+  │   ├── Active Branches
+  │   ├── Total Tasks
+  │   ├── Completed
+  │   └── Completion Rate
+  ├── Charts Row (2x grid)
+  │   ├── PieChart (task breakdown)
+  │   └── BarChart (tasks per branch)
+  ├── Productivity Row (3x grid)
+  │   ├── AreaChart (weekly activity)
+  │   └── Due Soon List
+  ├── Bottom Row (2x grid)
+  │   ├── Recent Branches
+  │   └── Activity Feed
+  └── TaskDetailsDrawer
+
+TASKS PAGE (/tasks)
+───────────────────
+
+  TasksPage
+  ├── Header (title + Add Task button)
+  ├── FilterBar (All/Todo/In Progress/Done)
+  ├── TaskRow[] (list of tasks)
+  │   ├── Checkbox toggle
+  │   ├── Title + Description
+  │   ├── StatusPill (clickable)
+  │   ├── PriorityPill
+  │   ├── Due date
+  │   └── Delete button
+  └── TaskDetailsDrawer (Notion-style panel)
+      ├── Header (title, status, actions)
+      ├── Properties Grid
+      │   ├── Priority
+      │   ├── Due Date
+      │   ├── Branch
+      │   ├── Assignee
+      │   ├── Created
+      │   └── Labels
+      ├── Description Section
+      └── Comments Section
+
+BRANCH DRAWER
+─────────────
+
+  BranchDrawer
+  └── Panel (with tabs)
+      ├── Tab: Overview
+      │   ├── Branch info
+      │   ├── Status badge
+      │   └── Timestamps
+      ├── Tab: Tasks
+      │   ├── TaskRow[]
+      │   └── Add Task button
+      └── Tab: Activity
+          └── Activity timeline
+
+================================================================================
+8. ROUTING SYSTEM
+================================================================================
+
+React Router v6 Configuration:
+
+  <Routes>
+    {/* Public routes */}
+    <Route path="/login" element={<Login />} />
+    <Route path="/signup" element={<Signup />} />
+    
+    {/* Protected routes (wrapped in AppLayout) */}
+    <Route element={<AppLayout />}>
+      <Route path="/" element={<GraphView />} />
+      <Route path="/dashboard" element={<Dashboard />} />
+      <Route path="/branches" element={<BranchList />} />
+      <Route path="/branches/:id" element={<BranchDetail />} />
+      <Route path="/tasks" element={<TasksPage />} />
+      <Route path="/tree" element={<RepositoryTree />} />
+    </Route>
+  </Routes>
+
+NAVIGATION ITEMS (Sidebar.tsx)
+──────────────────────────────
+
+  const navItems = [
+    { to: '/',          icon: Network,         label: 'Graph',      color: 'var(--node-feature)' },
+    { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard',  color: 'var(--node-release)' },
+    { to: '/branches',  icon: GitBranch,       label: 'Branches',   color: 'var(--gh-success)' },
+    { to: '/tasks',     icon: ListTodo,        label: 'Tasks',      color: 'var(--node-dev)' },
+    { to: '/tree',      icon: FolderTree,      label: 'Repository', color: 'var(--node-fix)' },
+  ];
+
+================================================================================
+9. AUTHENTICATION FLOW
+================================================================================
+
+AUTH CONTEXT IMPLEMENTATION
+───────────────────────────
+
+  function AuthProvider({ children }) {
+    const [user, setUser] = useState(null);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+      // Get initial session
+      supabase.auth.getSession().then(({ data: { session } }) => {
+        setUser(session?.user ?? null);
+        setLoading(false);
+      });
+
+      // Listen for auth changes
+      const { data: { subscription } } = supabase.auth.onAuthStateChange(
+        (_event, session) => {
+          setUser(session?.user ?? null);
+        }
+      );
+
+      return () => subscription.unsubscribe();
+    }, []);
+
+    const signIn = async (email, password) => {
+      return supabase.auth.signInWithPassword({ email, password });
+    };
+
+    const signUp = async (email, password) => {
+      return supabase.auth.signUp({ email, password });
+    };
+
+    const signOut = async () => {
+      return supabase.auth.signOut();
+    };
+
+    return (
+      <AuthContext.Provider value={{ user, loading, signIn, signUp, signOut }}>
+        {children}
+      </AuthContext.Provider>
+    );
+  }
+
+DEMO MODE AUTH
+──────────────
+
+When Supabase is not configured:
+  • User is set to a mock user object
+  • No actual authentication occurs
+  • All data is stored in memory
+  • Full functionality preserved
+
+================================================================================
+10. DATABASE SCHEMA
+================================================================================
+
+SUPABASE TABLES
+───────────────
+
+profiles
+├── id: uuid (PK, references auth.users)
+├── email: text
+├── full_name: text
+├── avatar_url: text
+├── created_at: timestamptz
+└── updated_at: timestamptz
+
+branches
+├── id: uuid (PK)
+├── name: text (unique per user)
+├── description: text
+├── status: text ('active' | 'archived')
+├── created_by: uuid (FK → profiles)
+├── created_at: timestamptz
+└── updated_at: timestamptz
+
+branch_members
+├── id: uuid (PK)
+├── branch_id: uuid (FK → branches)
+├── user_id: uuid (FK → profiles)
+├── role: text ('owner' | 'member')
+└── joined_at: timestamptz
+
+tasks
+├── id: uuid (PK)
+├── branch_id: uuid (FK → branches)
+├── title: text
+├── description: text
+├── status: text ('todo' | 'in_progress' | 'done')
+├── priority: text ('low' | 'medium' | 'high')
+├── assigned_to: uuid (FK → profiles, nullable)
+├── created_by: uuid (FK → profiles)
+├── position: integer (for ordering)
+├── due_date: timestamptz (nullable)
+├── created_at: timestamptz
+└── updated_at: timestamptz
+
+ROW LEVEL SECURITY (RLS)
+────────────────────────
+
+All tables have RLS enabled:
+  • Users can only read/write their own data
+  • Branch members can access shared branches
+  • Policies defined in supabase/schema.sql
+
+================================================================================
+11. STYLING SYSTEM (Design System v2.0)
+================================================================================
+
+CSS CUSTOM PROPERTIES (Enhanced Design Tokens)
+───────────────────────────────────────────────
+
+The design system uses CSS custom properties for consistent theming.
+All values are accessible via var(--property-name).
+
+SPACING SYSTEM (8px Grid)
+─────────────────────────
+
+  --space-0:  0
+  --space-1:  4px    (0.25rem)
+  --space-2:  8px    (0.5rem)   - Tight spacing
+  --space-3:  12px   (0.75rem)
+  --space-4:  16px   (1rem)     - Standard spacing
+  --space-5:  20px   (1.25rem)
+  --space-6:  24px   (1.5rem)   - Section spacing
+  --space-8:  32px   (2rem)     - Major spacing
+  --space-10: 40px   (2.5rem)
+  --space-12: 48px   (3rem)
+  --space-16: 64px   (4rem)     - Page margins
+  --space-20: 80px   (5rem)
+
+Usage Guidelines:
+  • Component internal padding: space-4 to space-6
+  • Button padding: px-4 py-2 (16px/8px)
+  • Input padding: px-3 py-2 (12px/8px)
+  • Card padding: space-6 (24px)
+  • Drawer/Modal padding: space-8 (32px)
+  • Between related elements: space-2 to space-4
+  • Between sections: space-6 to space-8
+
+CANVAS (Backgrounds)
+────────────────────
+
+  --gh-canvas:          Main background
+  --gh-canvas-subtle:   Secondary background
+  --gh-canvas-inset:    Inset/sunken areas
+  --gh-overlay:         Modals, dropdowns
+  --gh-overlay-backdrop: Modal backdrop
+
+BORDERS
+───────
+
+  --gh-border-default:   Standard borders
+  --gh-border-muted:     Subtle dividers
+  --gh-border-subtle:    Very subtle
+  --gh-border-emphasis:  Hover/focus borders
+
+FOREGROUND (Text)
+─────────────────
+
+  --gh-fg-default:      Primary text
+  --gh-fg-muted:        Secondary text (descriptions)
+  --gh-fg-subtle:       Tertiary text (metadata)
+  --gh-fg-on-emphasis:  Text on colored backgrounds
+  --gh-fg-disabled:     Disabled text
+
+ACCENT COLORS
+─────────────
+
+  --gh-accent:          Primary accent
+  --gh-accent-emphasis: Darker accent (hover)
+  --gh-accent-subtle:   Light accent background
+  --gh-accent-muted:    Muted accent
+
+STATUS COLORS
+─────────────
+
+  Success (Green):
+    --gh-success, --gh-success-subtle, --gh-success-emphasis
+  
+  Warning (Amber):
+    --gh-warning, --gh-warning-subtle, --gh-warning-emphasis
+  
+  Danger (Red):
+    --gh-danger, --gh-danger-subtle, --gh-danger-emphasis
+  
+  Info (Blue):
+    --gh-info, --gh-info-subtle, --gh-info-emphasis
+
+BRANCH NODE COLORS (Semantic)
+─────────────────────────────
+
+  --node-main:     #ef4444 (red)     - main branch
+  --node-dev:      #f59e0b (amber)   - develop
+  --node-feature:  #3b82f6 (blue)    - feature branches
+  --node-fix:      #f97316 (orange)  - fix/hotfix
+  --node-archived: #71717a (gray)    - archived
+  --node-release:  #8b5cf6 (purple)  - release
+
+SHADOWS
+───────
+
+  --gh-shadow-sm:    Subtle shadow (buttons)
+  --gh-shadow-md:    Medium shadow (cards)
+  --gh-shadow-lg:    Large shadow (hover states)
+  --gh-shadow-xl:    Extra large (modals)
+  --gh-shadow-2xl:   Maximum shadow
+  --gh-shadow-inner: Inset shadow
+
+RADII
+─────
+
+  --gh-radius-sm:   6px    - Small buttons, badges
+  --gh-radius-md:   8px    - Inputs
+  --gh-radius-lg:   12px   - Cards
+  --gh-radius-xl:   16px   - Modals
+  --gh-radius-2xl:  20px   - Large containers
+  --gh-radius-full: 9999px - Pills, avatars
+
+TRANSITIONS
+───────────
+
+  --transition-fast:   150ms - Quick feedback
+  --transition-normal: 200ms - Standard interactions
+  --transition-slow:   300ms - Deliberate movements
+  --transition-spring: 400ms - Bouncy animations
+
+Z-INDEX SCALE
+─────────────
+
+  --z-dropdown:       100
+  --z-sticky:         200
+  --z-fixed:          300
+  --z-modal-backdrop: 400
+  --z-modal:          500
+  --z-popover:        600
+  --z-tooltip:        700
+
+TYPOGRAPHY CLASSES
+──────────────────
+
+  .text-heading-1: 30px, semibold, tight tracking
+  .text-heading-2: 24px, semibold, tight tracking
+  .text-heading-3: 18px, medium weight
+  .text-body:      14px, relaxed line height
+  .text-caption:   12px, standard
+  .text-label:     11px, uppercase, wide tracking
+
+UTILITY CLASSES
+───────────────
+
+  .transition-fast     - 150ms transition
+  .transition-normal   - 200ms transition
+  .transition-slow     - 300ms transition
+  .interactive         - Hover lift effect
+  .card-hover          - Card hover with shadow
+  .shimmer             - Skeleton loading animation
+  .truncate-2          - 2-line text truncation
+  .truncate-3          - 3-line text truncation
+
+TAILWIND USAGE
+──────────────
+
+Components use Tailwind utilities with CSS variables:
+
+  className="
+    rounded-xl                                // Border radius
+    border border-[var(--gh-border-default)]  // Custom property
+    bg-[var(--gh-canvas)]                     // Background
+    text-[var(--gh-fg-default)]               // Text color
+    p-6                                       // 24px padding
+    hover:shadow-[var(--gh-shadow-lg)]        // Hover shadow
+    transition-all duration-200               // Animation
+    hover:-translate-y-0.5                    // Hover lift
+  "
+
+================================================================================
+12. UTILITY LAYER
+================================================================================
+
+FOLDER STRUCTURE
+────────────────
+
+  src/utils/
+  ├── date/
+  │   ├── formatRelativeTime.ts   # Date formatting functions
+  │   └── index.ts
+  ├── helpers/
+  │   ├── calculateStats.ts       # Statistics calculations
+  │   ├── sortUtils.ts            # Sorting & grouping
+  │   └── index.ts
+  ├── validation/
+  │   ├── branchValidation.ts     # Branch name validation
+  │   ├── taskValidation.ts       # Task validation
+  │   └── index.ts
+  ├── constants.ts                # App-wide constants
+  └── index.ts                    # Barrel exports
+
+DATE UTILITIES
+──────────────
+
+  import { formatRelativeTime, formatSmartDate, formatDueDate, isOverdue } from '@/utils/date';
+
+  formatRelativeTime(date)  → "2 hours ago"
+  formatSmartDate(date)     → "Today at 3:45 PM" / "Monday at 3:45 PM"
+  formatDueDate(date)       → { text: "Due tomorrow", urgency: "urgent" }
+  isOverdue(date)           → boolean
+
+HELPER UTILITIES
+────────────────
+
+  import { 
+    calculateBranchStats, 
+    calculateTaskStats, 
+    sortBranches, 
+    sortTasks,
+    groupTasksByStatus 
+  } from '@/utils/helpers';
+
+  calculateBranchStats(branches)  → { totalBranches, activeBranches, archivedBranches }
+  calculateTaskStats(tasks)       → { totalTasks, todoTasks, inProgressTasks, doneTasks, completionRate }
+  sortBranches(branches, 'name', 'asc')  → sorted array
+  sortTasks(tasks, 'priority', 'desc')   → sorted array
+  groupTasksByStatus(tasks)       → { todo: [], in_progress: [], done: [] }
+
+VALIDATION UTILITIES
+────────────────────
+
+  import { validateBranchName, suggestBranchName, getBranchType } from '@/utils/validation';
+
+  validateBranchName(name)        → { valid: boolean, error?: string }
+  suggestBranchName(desc, prefix) → "feature/user-authentication"
+  getBranchType(name)             → 'main' | 'dev' | 'feature' | 'fix' | 'release' | 'other'
+
+CONSTANTS
+─────────
+
+  import { 
+    SPACING, 
+    STATUS_COLORS, 
+    PRIORITY_COLORS, 
+    BRANCH_COLORS,
+    ANIMATIONS,
+    SPRING_CONFIG,
+    TRANSITIONS,
+    KEYBOARD_SHORTCUTS,
+    DEFAULTS
+  } from '@/utils/constants';
+
+  // Spacing scale
+  SPACING[6] → '24px'
+  
+  // Status colors
+  STATUS_COLORS.done.bg → 'bg-emerald-500/10'
+  
+  // Animation presets
+  ANIMATIONS.slideUp → { initial, animate, exit }
+  
+  // Default values
+  DEFAULTS.taskStatus → 'todo'
+
+BARREL EXPORTS
+──────────────
+
+All modules use index.ts for clean imports:
+
+  // Before (messy)
+  import { formatRelativeTime } from '@/utils/date/formatRelativeTime';
+  import { calculateStats } from '@/utils/helpers/calculateStats';
+  
+  // After (clean)
+  import { formatRelativeTime, calculateTaskStats } from '@/utils';
+
+================================================================================
+13. KEY FEATURES IMPLEMENTATION
+================================================================================
+
+COMMAND PALETTE (Cmd+K)
+───────────────────────
+
+Location: src/components/ui/CommandPalette.tsx
+
+How it works:
+  1. Global keyboard listener for Cmd+K / Ctrl+K
+  2. Opens modal overlay with search input
+  3. Commands built from navItems, branches, and actions
+  4. Fuzzy matching on label, description, keywords
+  5. Arrow key navigation with selectedIndex state
+  6. Enter executes action and closes
+  7. Categories: Navigation, Actions, Branches, Settings
+
+BRANCH GRAPH VISUALIZATION
+──────────────────────────
+
+Location: src/pages/GraphView.tsx
+
+Technology: @xyflow/react (React Flow)
+
+Layout Algorithm:
+  1. Main node placed at fixed position (left center)
+  2. Branches positioned in alternating pattern (above/below)
+  3. Horizontal stagger to prevent overlapping
+  4. Edges use smoothstep path type
+  5. Active branches have animated edges
+
+Node Types:
+  • MainNode: Circle with GitBranch icon
+  • BranchNode: Card with status, task count, description
+
+Interactions:
+  • Click node → Opens BranchDrawer
+  • Right-click → Context menu (edit, archive, delete)
+  • Drag → Reposition node
+  • Scroll → Zoom in/out
+  • Pan → Move canvas
+
+TASK STATUS CYCLING
+───────────────────
+
+Status flow: todo → in_progress → done → todo
+
+Implementation:
+  const statusFlow: TaskStatus[] = ['todo', 'in_progress', 'done'];
+  
+  const cycleStatus = () => {
+    const currentIndex = statusFlow.indexOf(task.status);
+    const nextStatus = statusFlow[(currentIndex + 1) % statusFlow.length];
+    onStatusChange(task.id, nextStatus);
+  };
+
+NOTION-STYLE TASK DRAWER
+────────────────────────
+
+Location: src/components/tasks/TaskDetailsDrawer.tsx
+
+Sections:
+  1. Header: Title, status pill, actions menu, close button
+  2. Properties Grid: 2-column layout with PropertyRow components
+  3. Description: Editable text area
+  4. Comments: Timeline with add comment form
+
+Animation:
+  • Slide in from right with Framer Motion
+  • Backdrop fade
+  • Spring physics for natural feel
+
+SKELETON LOADERS
+────────────────
+
+Location: src/components/ui/Skeleton.tsx
+
+Types:
+  • SkeletonList: Multiple shimmer rows
+  • TaskDetailsSkeleton: Full drawer skeleton
+
+Implementation:
+  • Uses Tailwind animate-pulse
+  • Gradient overlay for shimmer effect
+  • Matches actual component dimensions
+
+================================================================================
+14. PERFORMANCE OPTIMIZATIONS
+================================================================================
+
+MEMOIZATION
+───────────
+
+  • useMemo for computed values (filtered lists, layouts)
+  • useCallback for event handlers
+  • React.memo for pure components
+  • Zustand selectors for store subscriptions
+
+LAZY LOADING (Potential)
+────────────────────────
+
+Current: All routes eagerly loaded
+Recommended: Use React.lazy + Suspense for route-based code splitting
+
+  const GraphView = lazy(() => import('./pages/GraphView'));
+  const Dashboard = lazy(() => import('./pages/Dashboard'));
+
+BUNDLE OPTIMIZATION
+───────────────────
+
+Vite config (vite.config.ts):
+  • manualChunks for vendor splitting
+  • Tree shaking via ES modules
+  • CSS code splitting
+
+Current bundle size:
+  • JavaScript: ~1.2MB (minified)
+  • CSS: ~68KB (minified)
+  • Recommendation: Split recharts, @xyflow/react into separate chunks
+
+================================================================================
+15. DEPLOYMENT CONFIGURATION
+================================================================================
+
+VERCEL DEPLOYMENT
+─────────────────
+
+vercel.json:
+  {
+    "rewrites": [
+      { "source": "/(.*)", "destination": "/index.html" }
+    ]
+  }
+
+This enables client-side routing (SPA fallback).
+
+ENVIRONMENT VARIABLES
+─────────────────────
+
+Required for Supabase integration:
+  VITE_SUPABASE_URL=https://your-project.supabase.co
+  VITE_SUPABASE_ANON_KEY=your-anon-key
+
+BUILD COMMANDS
+──────────────
+
+  npm run dev       # Start development server (Vite)
+  npm run build     # Production build (tsc + Vite)
+  npm run preview   # Preview production build locally
+  npm run lint      # ESLint check
+
+================================================================================
+                              END OF DOCUMENTATION
+================================================================================
+
+Author: AI Assistant
+Generated: February 2026
+Version: 2.0
+
+Updates in v2.0:
+  - Added Services Layer (branches.service.ts, tasks.service.ts)
+  - Created Utility Layer (date, helpers, validation, constants)
+  - Enhanced Design System with spacing scale, transitions, typography
+  - Added Barrel Exports for clean imports
+  - Created Card component with variants
+  - Improved Panel component with better padding options
+  - Added shimmer animation for skeletons
+  - Added interactive utility classes
+
+For updates, see the project README.md and inline code comments.
+================================================================================

@@ -1,132 +1,196 @@
 @import "tailwindcss";
 
 /* ============================================================
-   GitTree Design System — GitHub-Quality Developer Workstation
-   Base: Black/Gray · Branch colors: Red/Amber/Blue/Orange/Gray
+   GitTree Design System v2.0 — Professional Developer Workstation
+   
+   Design Philosophy:
+   - Clean & Spacious: Generous whitespace, breathing room
+   - Consistent Spacing: 8px grid system
+   - Subtle but Intentional: Refined shadows, borders, micro-interactions
+   - Developer-First: Dark theme optimized, technical precision
    ============================================================ */
 
 :root {
-  /* Surfaces */
+  /* ===== CANVAS (Backgrounds) ===== */
   --gh-canvas:        #ffffff;
   --gh-canvas-subtle: #fafafa;
   --gh-canvas-inset:  #f4f4f5;
   --gh-overlay:       #ffffff;
+  --gh-overlay-backdrop: rgba(0, 0, 0, 0.5);
 
-  /* Borders */
+  /* ===== BORDERS ===== */
   --gh-border-default: #e4e4e7;
   --gh-border-muted:   #f4f4f5;
   --gh-border-subtle:  #fafafa;
+  --gh-border-emphasis: #d4d4d8;
 
-  /* Text */
-  --gh-fg-default:   #18181b;
-  --gh-fg-muted:     #71717a;
-  --gh-fg-subtle:    #a1a1aa;
+  /* ===== FOREGROUND (Text) ===== */
+  --gh-fg-default:    #18181b;
+  --gh-fg-muted:      #71717a;
+  --gh-fg-subtle:     #a1a1aa;
   --gh-fg-on-emphasis:#ffffff;
+  --gh-fg-disabled:   #d4d4d8;
 
-  /* Primary accent — Neutral/Blue-gray (NOT green) */
-  --gh-accent:        #3f3f46;
+  /* ===== ACCENT (Primary) ===== */
+  --gh-accent:         #3f3f46;
   --gh-accent-emphasis:#27272a;
   --gh-accent-subtle:  #f4f4f5;
   --gh-accent-muted:   #52525b;
+  --gh-accent-fg:      #ffffff;
 
-  /* Status */
-  --gh-success:       #16a34a;
-  --gh-success-subtle:#f0fdf4;
-  --gh-warning:       #d97706;
-  --gh-warning-subtle:#fffbeb;
-  --gh-danger:        #dc2626;
-  --gh-danger-subtle: #fef2f2;
-  --gh-info:          #2563eb;
-  --gh-info-subtle:   #eff6ff;
+  /* ===== STATUS COLORS ===== */
+  --gh-success:        #16a34a;
+  --gh-success-subtle: #f0fdf4;
+  --gh-success-emphasis:#15803d;
+  --gh-warning:        #d97706;
+  --gh-warning-subtle: #fffbeb;
+  --gh-warning-emphasis:#b45309;
+  --gh-danger:         #dc2626;
+  --gh-danger-subtle:  #fef2f2;
+  --gh-danger-emphasis:#b91c1c;
+  --gh-info:           #2563eb;
+  --gh-info-subtle:    #eff6ff;
+  --gh-info-emphasis:  #1d4ed8;
 
-  /* Header */
+  /* ===== HEADER ===== */
   --gh-header-bg:    #18181b;
   --gh-header-text:  #fafafa;
   --gh-header-input: #27272a;
   --gh-header-hover: #3f3f46;
 
-  /* Sidebar */
+  /* ===== SIDEBAR ===== */
   --gh-sidebar:       #18181b;
   --gh-sidebar-text:  #a1a1aa;
   --gh-sidebar-active:#27272a;
   --gh-sidebar-hover: #3f3f46;
 
-  /* Shadows */
-  --gh-shadow-sm:  0 1px 2px rgba(0,0,0,0.04);
-  --gh-shadow-md:  0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -2px rgba(0,0,0,0.05);
-  --gh-shadow-lg:  0 10px 15px -3px rgba(0,0,0,0.08), 0 4px 6px -4px rgba(0,0,0,0.05);
-  --gh-shadow-xl:  0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.05);
+  /* ===== SHADOWS ===== */
+  --gh-shadow-sm:  0 1px 2px rgba(0, 0, 0, 0.04);
+  --gh-shadow-md:  0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+  --gh-shadow-lg:  0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
+  --gh-shadow-xl:  0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+  --gh-shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.15);
+  --gh-shadow-inner: inset 0 2px 4px 0 rgba(0, 0, 0, 0.05);
 
-  /* Radii */
-  --gh-radius-sm: 6px;
-  --gh-radius-md: 8px;
-  --gh-radius-lg: 12px;
-  --gh-radius-xl: 16px;
+  /* ===== RADII ===== */
+  --gh-radius-sm:   6px;
+  --gh-radius-md:   8px;
+  --gh-radius-lg:   12px;
+  --gh-radius-xl:   16px;
+  --gh-radius-2xl:  20px;
   --gh-radius-full: 9999px;
 
-  /* Branch/Node colors — MEANINGFUL */
-  --node-main:    #ef4444;  /* red */
-  --node-dev:     #f59e0b;  /* amber */
-  --node-feature: #3b82f6;  /* blue */
-  --node-fix:     #f97316;  /* orange */
-  --node-archived:#71717a;  /* gray */
-  --node-release: #8b5cf6;  /* purple */
+  /* ===== BRANCH/NODE COLORS (Semantic) ===== */
+  --node-main:     #ef4444;  /* red - main branch */
+  --node-dev:      #f59e0b;  /* amber - develop */
+  --node-feature:  #3b82f6;  /* blue - feature branches */
+  --node-fix:      #f97316;  /* orange - fix/hotfix */
+  --node-archived: #71717a;  /* gray - archived */
+  --node-release:  #8b5cf6;  /* purple - release */
+
+  /* ===== TRANSITIONS ===== */
+  --transition-fast:   150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-normal: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow:   300ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-spring: 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* ===== SPACING (8px Grid) ===== */
+  --space-0:  0;
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  20px;
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+
+  /* ===== Z-INDEX SCALE ===== */
+  --z-dropdown: 100;
+  --z-sticky:   200;
+  --z-fixed:    300;
+  --z-modal-backdrop: 400;
+  --z-modal:    500;
+  --z-popover:  600;
+  --z-tooltip:  700;
 }
 
 .dark {
+  /* ===== CANVAS (Backgrounds) ===== */
   --gh-canvas:        #09090b;
   --gh-canvas-subtle: #18181b;
   --gh-canvas-inset:  #09090b;
   --gh-overlay:       #1c1c1e;
+  --gh-overlay-backdrop: rgba(0, 0, 0, 0.7);
 
+  /* ===== BORDERS ===== */
   --gh-border-default: #27272a;
   --gh-border-muted:   #1f1f23;
   --gh-border-subtle:  #18181b;
+  --gh-border-emphasis: #3f3f46;
 
+  /* ===== FOREGROUND (Text) ===== */
   --gh-fg-default:   #fafafa;
   --gh-fg-muted:     #a1a1aa;
   --gh-fg-subtle:    #71717a;
   --gh-fg-on-emphasis:#ffffff;
+  --gh-fg-disabled:  #52525b;
 
-  --gh-accent:        #a1a1aa;
+  /* ===== ACCENT ===== */
+  --gh-accent:         #a1a1aa;
   --gh-accent-emphasis:#d4d4d8;
   --gh-accent-subtle:  #27272a;
   --gh-accent-muted:   #71717a;
+  --gh-accent-fg:      #18181b;
 
-  --gh-success:       #22c55e;
-  --gh-success-subtle:#052e16;
-  --gh-warning:       #f59e0b;
-  --gh-warning-subtle:#1c1500;
-  --gh-danger:        #ef4444;
-  --gh-danger-subtle: #1c0a0a;
-  --gh-info:          #3b82f6;
-  --gh-info-subtle:   #0c1929;
+  /* ===== STATUS COLORS ===== */
+  --gh-success:        #22c55e;
+  --gh-success-subtle: #052e16;
+  --gh-success-emphasis:#16a34a;
+  --gh-warning:        #f59e0b;
+  --gh-warning-subtle: #1c1500;
+  --gh-warning-emphasis:#d97706;
+  --gh-danger:         #ef4444;
+  --gh-danger-subtle:  #1c0a0a;
+  --gh-danger-emphasis:#dc2626;
+  --gh-info:           #3b82f6;
+  --gh-info-subtle:    #0c1929;
+  --gh-info-emphasis:  #2563eb;
 
+  /* ===== HEADER ===== */
   --gh-header-bg:    #09090b;
   --gh-header-text:  #fafafa;
   --gh-header-input: #18181b;
   --gh-header-hover: #27272a;
 
+  /* ===== SIDEBAR ===== */
   --gh-sidebar:       #09090b;
   --gh-sidebar-text:  #71717a;
   --gh-sidebar-active:#18181b;
   --gh-sidebar-hover: #27272a;
 
-  --gh-shadow-sm:  0 1px 2px rgba(0,0,0,0.4);
-  --gh-shadow-md:  0 4px 6px rgba(0,0,0,0.5);
-  --gh-shadow-lg:  0 10px 25px rgba(0,0,0,0.6);
-  --gh-shadow-xl:  0 20px 40px rgba(0,0,0,0.7);
+  /* ===== SHADOWS (Darker for dark mode) ===== */
+  --gh-shadow-sm:  0 1px 2px rgba(0, 0, 0, 0.4);
+  --gh-shadow-md:  0 4px 6px rgba(0, 0, 0, 0.5);
+  --gh-shadow-lg:  0 10px 25px rgba(0, 0, 0, 0.6);
+  --gh-shadow-xl:  0 20px 40px rgba(0, 0, 0, 0.7);
+  --gh-shadow-2xl: 0 25px 50px rgba(0, 0, 0, 0.8);
+  --gh-shadow-inner: inset 0 2px 4px 0 rgba(0, 0, 0, 0.3);
 
-  --node-main:    #f87171;  /* red-400 */
-  --node-dev:     #fbbf24;  /* amber-400 */
-  --node-feature: #60a5fa;  /* blue-400 */
-  --node-fix:     #fb923c;  /* orange-400 */
-  --node-archived:#71717a;  /* gray */
-  --node-release: #a78bfa;  /* purple-400 */
+  /* ===== BRANCH/NODE COLORS (Brighter for dark mode) ===== */
+  --node-main:     #f87171;  /* red-400 */
+  --node-dev:      #fbbf24;  /* amber-400 */
+  --node-feature:  #60a5fa;  /* blue-400 */
+  --node-fix:      #fb923c;  /* orange-400 */
+  --node-archived: #71717a;  /* gray */
+  --node-release:  #a78bfa;  /* purple-400 */
 }
 
 /* ============================================================
-   Reset & Base
+   Reset & Base Typography
    ============================================================ */
 
 *, *::before, *::after {
@@ -137,17 +201,19 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
 }
 
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
     'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
   font-size: 14px;
-  line-height: 1.5;
+  line-height: 1.6;
   color: var(--gh-fg-default);
   background-color: var(--gh-canvas);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  letter-spacing: -0.01em;
 }
 
 input, textarea, select, button {
@@ -244,6 +310,10 @@ a:hover {
   animation: pulse-ring 1s ease-out;
 }
 
+/* ============================================================
+   Utility Classes
+   ============================================================ */
+
 /* Container utility */
 .container-main {
   max-width: 80rem; /* max-w-7xl */
@@ -252,10 +322,117 @@ a:hover {
   padding-left: 1.5rem;
   padding-right: 1.5rem;
 }
+
+/* Transition utilities */
+.transition-fast {
+  transition: all var(--transition-fast);
+}
+.transition-normal {
+  transition: all var(--transition-normal);
+}
+.transition-slow {
+  transition: all var(--transition-slow);
+}
+
+/* Interactive states */
+.interactive {
+  transition: all var(--transition-normal);
+  cursor: pointer;
+}
+.interactive:hover {
+  transform: translateY(-1px);
+}
+.interactive:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* Card hover effect */
+.card-hover {
+  transition: all var(--transition-normal);
+}
+.card-hover:hover {
+  box-shadow: var(--gh-shadow-lg);
+  transform: translateY(-2px);
+  border-color: var(--gh-border-emphasis);
+}
+
+/* Text truncation */
+.truncate-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.truncate-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Node pulse animation */
 @keyframes node-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0.4); }
-  50%      { box-shadow: 0 0 0 6px rgba(34,197,94,0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.4); }
+  50%      { box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
 }
 .node-pulse {
   animation: node-pulse 2s ease-in-out infinite;
+}
+
+/* Shimmer effect for skeletons */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--gh-canvas-inset) 25%,
+    var(--gh-canvas-subtle) 50%,
+    var(--gh-canvas-inset) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+/* ============================================================
+   Typography Classes
+   ============================================================ */
+
+.text-heading-1 {
+  font-size: 1.875rem; /* 30px */
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+}
+
+.text-heading-2 {
+  font-size: 1.5rem; /* 24px */
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.3;
+}
+
+.text-heading-3 {
+  font-size: 1.125rem; /* 18px */
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.4;
+}
+
+.text-body {
+  font-size: 0.875rem; /* 14px */
+  line-height: 1.6;
+}
+
+.text-caption {
+  font-size: 0.75rem; /* 12px */
+  line-height: 1.5;
+}
+
+.text-label {
+  font-size: 0.6875rem; /* 11px */
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
 }
