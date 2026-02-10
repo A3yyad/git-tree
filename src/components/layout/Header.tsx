@@ -25,7 +25,6 @@ export function Header() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  /* Ctrl/Cmd+K → focus search */
   useEffect(() => {
     const handleKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
@@ -40,16 +39,18 @@ export function Header() {
   return (
     <header
       className="sticky top-0 z-40 flex h-12 items-center justify-between gap-4
-        border-b border-[var(--gh-border-default)] bg-[var(--gh-header)]
+        border-b border-[rgba(255,255,255,0.06)] bg-[var(--gh-header-bg)]
         px-4 select-none"
     >
       {/* Left — logo */}
       <Link
         to="/"
-        className="flex items-center gap-2 text-white no-underline shrink-0 hover:opacity-90 transition-opacity"
+        className="flex items-center gap-2.5 text-white no-underline shrink-0 hover:opacity-90 transition-opacity"
       >
-        <GitBranch size={22} />
-        <span className="text-sm font-bold tracking-tight hidden sm:inline">GitTree</span>
+        <div className="flex h-7 w-7 items-center justify-center rounded-[var(--gh-radius-sm)] bg-[var(--gh-sidebar-accent)]">
+          <GitBranch size={16} className="text-black" />
+        </div>
+        <span className="text-sm font-bold tracking-tight hidden sm:inline text-white">GitTree</span>
       </Link>
 
       {/* Center — search bar */}
@@ -59,11 +60,11 @@ export function Header() {
             relative flex items-center h-8 rounded-[var(--gh-radius-sm)]
             border transition-all duration-200
             ${searchFocused
-              ? 'border-[var(--gh-accent)] bg-[var(--gh-canvas)] ring-1 ring-[var(--gh-accent)] shadow-sm'
-              : 'border-[rgba(255,255,255,0.2)] bg-[rgba(255,255,255,0.08)] hover:bg-[rgba(255,255,255,0.12)]'}
+              ? 'border-[var(--gh-sidebar-accent)] bg-[var(--gh-header-input)] ring-1 ring-[var(--gh-sidebar-accent)]/30'
+              : 'border-[rgba(255,255,255,0.1)] bg-[var(--gh-header-input)] hover:border-[rgba(255,255,255,0.15)]'}
           `}
         >
-          <Search size={14} className={`ml-2.5 shrink-0 ${searchFocused ? 'text-[var(--gh-fg-muted)]' : 'text-[rgba(255,255,255,0.5)]'}`} />
+          <Search size={14} className={`ml-2.5 shrink-0 ${searchFocused ? 'text-[var(--gh-sidebar-accent)]' : 'text-[rgba(255,255,255,0.35)]'}`} />
           <input
             type="text"
             placeholder="Search branches, tasks…"
@@ -71,13 +72,14 @@ export function Header() {
             onBlur={() => setSearchFocused(false)}
             className={`
               flex-1 h-full bg-transparent border-none outline-none px-2 text-xs
-              placeholder:text-[rgba(255,255,255,0.4)]
-              ${searchFocused ? 'text-[var(--gh-fg-default)]' : 'text-white'}
+              placeholder:text-[rgba(255,255,255,0.3)]
+              ${searchFocused ? 'text-white' : 'text-[rgba(255,255,255,0.7)]'}
             `}
           />
           {!searchFocused && (
-            <div className="flex items-center gap-0.5 mr-2 text-[10px] text-[rgba(255,255,255,0.35)]">
-              <Command size={10} />
+            <div className="flex items-center gap-0.5 mr-2 text-[10px] text-[rgba(255,255,255,0.25)]
+              border border-[rgba(255,255,255,0.1)] rounded px-1 py-0.5">
+              <Command size={9} />
               <span>K</span>
             </div>
           )}
@@ -86,30 +88,28 @@ export function Header() {
 
       {/* Right — actions */}
       <div className="flex items-center gap-1 shrink-0">
-        {/* Theme toggle */}
         <button
           onClick={toggleTheme}
-          className="rounded-[var(--gh-radius-sm)] p-1.5 text-[rgba(255,255,255,0.7)]
-            hover:text-white hover:bg-[rgba(255,255,255,0.1)] transition-colors cursor-pointer"
+          className="rounded-[var(--gh-radius-sm)] p-1.5 text-[rgba(255,255,255,0.5)]
+            hover:text-white hover:bg-[rgba(255,255,255,0.08)] transition-colors cursor-pointer"
           aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
         >
           {theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}
         </button>
 
-        {/* User area */}
         {isConfigured && user ? (
           <div className="relative" ref={menuRef}>
             <button
               onClick={() => setUserMenuOpen(!userMenuOpen)}
               className="flex items-center gap-1.5 rounded-[var(--gh-radius-sm)] px-2 py-1
-                text-[rgba(255,255,255,0.8)] hover:text-white hover:bg-[rgba(255,255,255,0.1)]
+                text-[rgba(255,255,255,0.7)] hover:text-white hover:bg-[rgba(255,255,255,0.08)]
                 transition-colors cursor-pointer"
             >
               <div className="flex h-6 w-6 items-center justify-center rounded-full
-                bg-[var(--gh-accent)] text-white text-[10px] font-bold">
+                bg-[var(--gh-sidebar-accent)] text-black text-[10px] font-bold">
                 {profile?.full_name?.[0]?.toUpperCase() || <User size={12} />}
               </div>
-              <ChevronDown size={12} className="opacity-60" />
+              <ChevronDown size={12} className="opacity-50" />
             </button>
 
             <AnimatePresence>
@@ -132,7 +132,7 @@ export function Header() {
                   <button
                     onClick={() => { signOut(); setUserMenuOpen(false); }}
                     className="flex w-full items-center gap-2 px-3 py-2 text-xs text-[var(--gh-fg-muted)]
-                      hover:bg-[var(--gh-accent)] hover:text-white transition-colors cursor-pointer"
+                      hover:bg-[var(--gh-danger)] hover:text-white transition-colors cursor-pointer"
                   >
                     <LogOut size={14} />
                     Sign out
@@ -142,22 +142,22 @@ export function Header() {
             </AnimatePresence>
           </div>
         ) : !isConfigured ? (
-          <span className="text-[10px] text-[rgba(255,255,255,0.5)] bg-[rgba(255,255,255,0.08)] px-2 py-1 rounded-[var(--gh-radius-sm)]">
+          <span className="text-[10px] text-[rgba(255,255,255,0.4)] bg-[rgba(255,255,255,0.06)] px-2 py-1 rounded-[var(--gh-radius-sm)]">
             Demo Mode
           </span>
         ) : (
           <div className="flex items-center gap-1.5">
             <Link to="/login">
-              <button className="h-7 px-3 text-xs font-medium text-[rgba(255,255,255,0.8)]
+              <button className="h-7 px-3 text-xs font-medium text-[rgba(255,255,255,0.7)]
                 hover:text-white transition-colors cursor-pointer rounded-[var(--gh-radius-sm)]
-                hover:bg-[rgba(255,255,255,0.1)]">
+                hover:bg-[rgba(255,255,255,0.08)]">
                 Sign in
               </button>
             </Link>
             <Link to="/signup">
-              <button className="h-7 px-3 text-xs font-medium text-white bg-[var(--gh-accent)]
-                rounded-[var(--gh-radius-sm)] hover:bg-[var(--gh-accent-emphasis)]
-                transition-colors cursor-pointer border border-transparent">
+              <button className="h-7 px-3 text-xs font-medium text-black bg-[var(--gh-sidebar-accent)]
+                rounded-[var(--gh-radius-sm)] hover:brightness-110
+                transition-all cursor-pointer border border-transparent">
                 Sign up
               </button>
             </Link>

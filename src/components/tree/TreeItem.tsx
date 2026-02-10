@@ -44,16 +44,16 @@ export function TreeItem({ node, depth, selectedPath, onSelect }: TreeItemProps)
   const getFileIcon = (name: string) => {
     const ext = name.split('.').pop()?.toLowerCase();
     const colorMap: Record<string, string> = {
-      ts: 'text-blue-500',
-      tsx: 'text-blue-400',
+      ts: 'text-emerald-500',
+      tsx: 'text-emerald-400',
       js: 'text-yellow-500',
       jsx: 'text-yellow-400',
-      css: 'text-purple-500',
+      css: 'text-gray-500',
       html: 'text-orange-500',
       json: 'text-yellow-600',
       md: 'text-gray-400',
       sql: 'text-green-500',
-      svg: 'text-pink-400',
+      svg: 'text-red-400',
     };
     return <File size={16} className={colorMap[ext || ''] || 'text-[var(--gh-fg-subtle)]'} />;
   };

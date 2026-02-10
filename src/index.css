@@ -1,101 +1,119 @@
 @import "tailwindcss";
 
 /* ============================================================
-   GitTree Design System — GitHub-inspired tokens
+   GitTree Design System — Professional Dev-Tool Palette
+   Colors: GRAY · BLACK · RED · GREEN — NO blue accents
    ============================================================ */
 
 :root {
   /* Surfaces */
   --gh-canvas:        #ffffff;
-  --gh-canvas-subtle: #f6f8fa;
-  --gh-canvas-inset:  #eff1f3;
+  --gh-canvas-subtle: #f5f5f5;
+  --gh-canvas-inset:  #ebebeb;
   --gh-overlay:       #ffffff;
 
   /* Borders */
-  --gh-border-default: #d1d9e0;
-  --gh-border-muted:   #e1e4e8;
-  --gh-border-subtle:  #eaeef2;
+  --gh-border-default: #d4d4d4;
+  --gh-border-muted:   #e5e5e5;
+  --gh-border-subtle:  #f0f0f0;
 
   /* Text */
-  --gh-fg-default:   #1f2328;
-  --gh-fg-muted:     #656d76;
-  --gh-fg-subtle:    #6e7781;
+  --gh-fg-default:   #171717;
+  --gh-fg-muted:     #525252;
+  --gh-fg-subtle:    #737373;
   --gh-fg-on-emphasis:#ffffff;
 
-  /* Accent */
-  --gh-accent:       #0969da;
-  --gh-accent-emphasis:#0550ae;
-  --gh-accent-subtle: #ddf4ff;
+  /* Accent — GREEN (replaces all blue) */
+  --gh-accent:        #16a34a;
+  --gh-accent-emphasis:#15803d;
+  --gh-accent-subtle:  #dcfce7;
 
   /* Status */
-  --gh-success:       #1a7f37;
-  --gh-success-subtle:#dafbe1;
-  --gh-warning:       #9a6700;
-  --gh-warning-subtle:#fff8c5;
-  --gh-danger:        #d1242f;
-  --gh-danger-subtle: #ffebe9;
+  --gh-success:       #16a34a;
+  --gh-success-subtle:#dcfce7;
+  --gh-warning:       #a16207;
+  --gh-warning-subtle:#fef9c3;
+  --gh-danger:        #dc2626;
+  --gh-danger-subtle: #fef2f2;
 
   /* Header */
-  --gh-header-bg:    #24292f;
-  --gh-header-text:  #ffffff;
-  --gh-header-input: #32383f;
-  --gh-header-hover: #414952;
+  --gh-header-bg:    #0a0a0a;
+  --gh-header-text:  #fafafa;
+  --gh-header-input: #1a1a1a;
+  --gh-header-hover: #2a2a2a;
 
-  /* Sidebar */
-  --gh-sidebar:      #f6f8fa;
-  --gh-sidebar-active:#eaf3ff;
+  /* Sidebar — DARK */
+  --gh-sidebar:       #141414;
+  --gh-sidebar-text:  #a3a3a3;
+  --gh-sidebar-active:#1c1c1c;
+  --gh-sidebar-accent:#22c55e;
 
   /* Shadows */
-  --gh-shadow-sm:  0 1px 0 rgba(27,31,36,0.04);
-  --gh-shadow-md:  0 3px 6px rgba(140,149,159,0.15);
-  --gh-shadow-lg:  0 8px 24px rgba(140,149,159,0.2);
-  --gh-shadow-xl:  0 12px 28px rgba(140,149,159,0.3);
+  --gh-shadow-sm:  0 1px 2px rgba(0,0,0,0.05);
+  --gh-shadow-md:  0 4px 6px rgba(0,0,0,0.07);
+  --gh-shadow-lg:  0 10px 25px rgba(0,0,0,0.1);
+  --gh-shadow-xl:  0 20px 40px rgba(0,0,0,0.15);
 
   /* Radii */
   --gh-radius-sm: 6px;
   --gh-radius-md: 8px;
   --gh-radius-lg: 12px;
   --gh-radius-full: 9999px;
+
+  /* Graph node colors */
+  --node-main:    #a3a3a3;
+  --node-feature: #22c55e;
+  --node-fix:     #ef4444;
+  --node-release: #f59e0b;
+  --node-active:  #22c55e;
 }
 
 .dark {
-  --gh-canvas:        #0d1117;
-  --gh-canvas-subtle: #161b22;
-  --gh-canvas-inset:  #010409;
-  --gh-overlay:       #1c2128;
+  --gh-canvas:        #0a0a0a;
+  --gh-canvas-subtle: #141414;
+  --gh-canvas-inset:  #050505;
+  --gh-overlay:       #1a1a1a;
 
-  --gh-border-default: #30363d;
-  --gh-border-muted:   #21262d;
-  --gh-border-subtle:  #1b1f24;
+  --gh-border-default: #2a2a2a;
+  --gh-border-muted:   #1f1f1f;
+  --gh-border-subtle:  #171717;
 
-  --gh-fg-default:   #e6edf3;
-  --gh-fg-muted:     #8b949e;
-  --gh-fg-subtle:    #6e7681;
+  --gh-fg-default:   #f5f5f5;
+  --gh-fg-muted:     #a3a3a3;
+  --gh-fg-subtle:    #737373;
   --gh-fg-on-emphasis:#ffffff;
 
-  --gh-accent:       #58a6ff;
-  --gh-accent-emphasis:#79c0ff;
-  --gh-accent-subtle: #0c2d6b;
+  --gh-accent:        #22c55e;
+  --gh-accent-emphasis:#4ade80;
+  --gh-accent-subtle:  #052e16;
 
-  --gh-success:       #3fb950;
-  --gh-success-subtle:#0b3d1e;
-  --gh-warning:       #d29922;
-  --gh-warning-subtle:#3d2e00;
-  --gh-danger:        #f85149;
-  --gh-danger-subtle: #490202;
+  --gh-success:       #22c55e;
+  --gh-success-subtle:#052e16;
+  --gh-warning:       #eab308;
+  --gh-warning-subtle:#1a1500;
+  --gh-danger:        #ef4444;
+  --gh-danger-subtle: #1f0000;
 
-  --gh-header-bg:    #161b22;
-  --gh-header-text:  #f0f6fc;
-  --gh-header-input: #0d1117;
-  --gh-header-hover: #30363d;
+  --gh-header-bg:    #050505;
+  --gh-header-text:  #f5f5f5;
+  --gh-header-input: #141414;
+  --gh-header-hover: #1f1f1f;
 
-  --gh-sidebar:      #161b22;
-  --gh-sidebar-active:#1c3056;
+  --gh-sidebar:       #0a0a0a;
+  --gh-sidebar-text:  #737373;
+  --gh-sidebar-active:#141414;
+  --gh-sidebar-accent:#22c55e;
 
-  --gh-shadow-sm:  0 0 0 transparent;
-  --gh-shadow-md:  0 3px 6px rgba(0,0,0,0.3);
-  --gh-shadow-lg:  0 8px 24px rgba(0,0,0,0.4);
-  --gh-shadow-xl:  0 12px 28px rgba(0,0,0,0.5);
+  --gh-shadow-sm:  0 1px 2px rgba(0,0,0,0.3);
+  --gh-shadow-md:  0 4px 6px rgba(0,0,0,0.4);
+  --gh-shadow-lg:  0 10px 25px rgba(0,0,0,0.5);
+  --gh-shadow-xl:  0 20px 40px rgba(0,0,0,0.6);
+
+  --node-main:    #737373;
+  --node-feature: #22c55e;
+  --node-fix:     #ef4444;
+  --node-release: #eab308;
+  --node-active:  #4ade80;
 }
 
 /* ============================================================
@@ -113,8 +131,8 @@ html {
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans',
-    Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji';
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    Helvetica, Arial, sans-serif;
   font-size: 14px;
   line-height: 1.5;
   color: var(--gh-fg-default);
@@ -141,7 +159,7 @@ a:hover {
   color: var(--gh-fg-default);
 }
 
-/* Focus ring utility */
+/* Focus ring utility — GREEN */
 .focus-ring {
   outline: none;
 }
@@ -153,8 +171,8 @@ a:hover {
 
 /* Scrollbar styling */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
@@ -167,7 +185,9 @@ a:hover {
   background: var(--gh-fg-subtle);
 }
 
-/* React Flow overrides */
+/* ============================================================
+   React Flow overrides
+   ============================================================ */
 .react-flow__background {
   background-color: var(--gh-canvas) !important;
 }
@@ -190,4 +210,18 @@ a:hover {
 .react-flow__controls-button:hover {
   background-color: var(--gh-canvas-subtle) !important;
   color: var(--gh-fg-default) !important;
+}
+
+/* Git graph custom edges */
+.react-flow__edge-path {
+  stroke-width: 2.5;
+}
+
+/* Graph node pulse animation */
+@keyframes node-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0.4); }
+  50%      { box-shadow: 0 0 0 6px rgba(34,197,94,0); }
+}
+.node-pulse {
+  animation: node-pulse 2s ease-in-out infinite;
 }

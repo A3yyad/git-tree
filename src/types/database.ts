@@ -70,3 +70,13 @@ export interface TreeNode {
   type: 'file' | 'folder';
   children?: TreeNode[];
 }
+
+export interface Comment {
+  id: string;
+  branch_id: string;
+  user_id: string;
+  content: string;
+  created_at: string;
+  updated_at: string;
+  author?: Profile;
+}

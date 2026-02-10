@@ -97,10 +97,10 @@ export function Dashboard() {
       {/* Stat cards */}
       <motion.div variants={itemAnim} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {[
-          { label: 'Active branches', value: activeBranches.length, icon: GitBranch, color: 'var(--gh-accent)' },
+          { label: 'Active branches', value: activeBranches.length, icon: GitBranch, color: 'var(--gh-fg-muted)' },
           { label: 'Total tasks', value: allTasks.length, icon: ListTodo, color: 'var(--gh-warning)' },
           { label: 'Completed', value: doneCnt, icon: CheckCircle2, color: 'var(--gh-success)' },
-          { label: 'Completion', value: `${completionRate}%`, icon: TrendingUp, color: 'var(--gh-accent)' },
+          { label: 'Completion', value: `${completionRate}%`, icon: TrendingUp, color: 'var(--gh-success)' },
         ].map(({ label, value, icon: Icon, color }) => (
           <div
             key={label}

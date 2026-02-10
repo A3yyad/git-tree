@@ -23,11 +23,11 @@ export default function App() {
 
             {/* App routes with layout */}
             <Route element={<AppLayout />}>
-              <Route path="/" element={<Dashboard />} />
+              <Route path="/" element={<GraphView />} />
+              <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/branches" element={<BranchList />} />
               <Route path="/branches/:id" element={<BranchDetail />} />
               <Route path="/tasks" element={<TasksPage />} />
-              <Route path="/graph" element={<GraphView />} />
               <Route path="/tree" element={<RepositoryTree />} />
             </Route>
           </Routes>

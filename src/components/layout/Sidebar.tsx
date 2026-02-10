@@ -7,10 +7,10 @@ import {
 } from 'lucide-react';
 
 const navItems = [
-  { to: '/', icon: LayoutDashboard, label: 'Dashboard', shortcut: 'D' },
+  { to: '/', icon: Network, label: 'Graph', shortcut: 'G' },
+  { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard', shortcut: 'D' },
   { to: '/branches', icon: GitBranch, label: 'Branches', shortcut: 'B' },
   { to: '/tasks', icon: ListTodo, label: 'Tasks', shortcut: 'T' },
-  { to: '/graph', icon: Network, label: 'Graph', shortcut: 'G' },
   { to: '/tree', icon: FolderTree, label: 'Repository', shortcut: 'R' },
 ];
 
@@ -25,30 +25,29 @@ export function Sidebar({ onNewBranch }: SidebarProps) {
   return (
     <aside
       className={`
-        flex flex-col border-r border-[var(--gh-border-default)]
-        bg-[var(--gh-canvas-subtle)] transition-all duration-200 shrink-0
-        ${collapsed ? 'w-12' : 'w-52'}
+        flex flex-col bg-[var(--gh-sidebar)] transition-all duration-200 shrink-0
+        border-r border-[var(--gh-border-muted)]
+        ${collapsed ? 'w-14' : 'w-56'}
       `}
     >
       {/* Quick action */}
       {!collapsed && (
-        <div className="px-3 pt-3">
+        <div className="px-3 pt-4 pb-1">
           <button
             onClick={onNewBranch}
             className="flex w-full items-center justify-center gap-1.5
-              h-7 rounded-[var(--gh-radius-sm)] text-xs font-medium
-              border border-dashed border-[var(--gh-border-default)]
-              text-[var(--gh-fg-muted)] hover:text-[var(--gh-fg-default)]
-              hover:border-[var(--gh-accent)] hover:bg-[var(--gh-accent-subtle)]
+              h-8 rounded-[var(--gh-radius-sm)] text-xs font-medium
+              bg-[var(--gh-sidebar-accent)] text-black
+              hover:brightness-110 active:scale-[0.98]
               transition-all cursor-pointer"
           >
-            <Plus size={13} />
+            <Plus size={14} />
             New branch
           </button>
         </div>
       )}
 
-      <nav className="flex-1 py-2 space-y-0.5">
+      <nav className="flex-1 py-3 space-y-0.5 px-2">
         {navItems.map(({ to, icon: Icon, label, shortcut }) => {
           const isActive = to === '/' ? location.pathname === '/' : location.pathname.startsWith(to);
 
@@ -58,20 +57,20 @@ export function Sidebar({ onNewBranch }: SidebarProps) {
               to={to}
               end={to === '/'}
               className={`
-                relative flex items-center gap-2.5 mx-1.5 px-2.5 py-[7px] text-[13px] font-medium
-                rounded-[var(--gh-radius-sm)] transition-colors no-underline
+                relative flex items-center gap-2.5 px-3 py-2 text-[13px] font-medium
+                rounded-[var(--gh-radius-sm)] transition-all no-underline
                 ${isActive
-                  ? 'bg-[var(--gh-canvas)] text-[var(--gh-fg-default)] shadow-[var(--gh-shadow-sm)]'
-                  : 'text-[var(--gh-fg-muted)] hover:text-[var(--gh-fg-default)] hover:bg-[var(--gh-canvas)]'
+                  ? 'bg-[var(--gh-sidebar-active)] text-white'
+                  : 'text-[var(--gh-sidebar-text)] hover:text-white hover:bg-[rgba(255,255,255,0.06)]'
                 }
-                ${collapsed ? 'justify-center px-0 mx-1' : ''}
+                ${collapsed ? 'justify-center px-2' : ''}
               `}
               title={collapsed ? label : undefined}
             >
               {isActive && (
                 <motion.div
                   layoutId="sidebar-active"
-                  className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 rounded-r-full bg-[var(--gh-accent)]"
+                  className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-4 rounded-r-full bg-[var(--gh-sidebar-accent)]"
                   transition={{ type: 'spring', damping: 25, stiffness: 400 }}
                 />
               )}
@@ -79,7 +78,7 @@ export function Sidebar({ onNewBranch }: SidebarProps) {
               {!collapsed && (
                 <>
                   <span className="flex-1">{label}</span>
-                  <kbd className="hidden lg:inline text-[10px] text-[var(--gh-fg-subtle)] bg-[var(--gh-canvas-inset)] px-1 py-0.5 rounded font-mono leading-none">
+                  <kbd className="hidden lg:inline text-[10px] text-[var(--gh-sidebar-text)] opacity-50 bg-[rgba(255,255,255,0.05)] px-1.5 py-0.5 rounded font-mono leading-none">
                     {shortcut}
                   </kbd>
                 </>
@@ -91,9 +90,9 @@ export function Sidebar({ onNewBranch }: SidebarProps) {
 
       <button
         onClick={() => setCollapsed(!collapsed)}
-        className="flex items-center justify-center border-t border-[var(--gh-border-default)]
-          h-9 text-[var(--gh-fg-subtle)] hover:text-[var(--gh-fg-default)]
-          hover:bg-[var(--gh-canvas)] transition-colors cursor-pointer"
+        className="flex items-center justify-center border-t border-[rgba(255,255,255,0.06)]
+          h-10 text-[var(--gh-sidebar-text)] hover:text-white
+          hover:bg-[rgba(255,255,255,0.04)] transition-colors cursor-pointer"
         aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
       >
         {collapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
