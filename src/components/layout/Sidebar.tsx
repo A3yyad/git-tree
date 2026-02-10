@@ -3,8 +3,9 @@ import { NavLink, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   LayoutDashboard, GitBranch, FolderTree, ListTodo,
-  Network, ChevronLeft, ChevronRight, Plus,
+  Network, ChevronLeft, Plus, Settings, Moon, Sun,
 } from 'lucide-react';
+import { useTheme } from '@/contexts/ThemeContext';
 
 const navItems = [
   { to: '/', icon: Network, label: 'Graph', shortcut: 'G' },
@@ -21,58 +22,80 @@ interface SidebarProps {
 export function Sidebar({ onNewBranch }: SidebarProps) {
   const [collapsed, setCollapsed] = useState(false);
   const location = useLocation();
+  const { theme, toggleTheme } = useTheme();
 
   return (
     <aside
       className={`
-        flex flex-col bg-[var(--gh-sidebar)] transition-all duration-200 shrink-0
+        relative flex flex-col shrink-0 transition-all duration-300 ease-out
+        bg-gradient-to-b from-[var(--gh-sidebar)] to-[color-mix(in_srgb,var(--gh-sidebar)_95%,black)]
         border-r border-[var(--gh-border-subtle)]
-        ${collapsed ? 'w-14' : 'w-[220px]'}
+        ${collapsed ? 'w-[60px]' : 'w-[240px]'}
       `}
     >
-      {/* New Branch Button - NEUTRAL (NOT green) */}
+      {/* Logo / Brand Header */}
+      <div className={`
+        flex items-center gap-3 h-14 border-b border-[rgba(255,255,255,0.06)]
+        ${collapsed ? 'justify-center px-2' : 'px-4'}
+      `}>
+        <div className="relative flex items-center justify-center w-8 h-8 rounded-lg
+          bg-gradient-to-br from-[var(--node-feature)] to-[var(--node-dev)]
+          shadow-[0_2px_8px_rgba(59,130,246,0.3)]">
+          <Network size={16} className="text-white" strokeWidth={2.5} />
+        </div>
+        <AnimatePresence>
+          {!collapsed && (
+            <motion.div
+              initial={{ opacity: 0, x: -8 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -8 }}
+              transition={{ duration: 0.15 }}
+              className="flex flex-col"
+            >
+              <span className="text-[15px] font-bold text-white tracking-tight">GitTree</span>
+              <span className="text-[10px] text-[var(--gh-sidebar-text)] -mt-0.5">Branch Manager</span>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+
+      {/* New Branch Button */}
+      <div className={`px-3 pt-4 pb-2 ${collapsed ? 'px-2' : ''}`}>
+        <button
+          onClick={onNewBranch}
+          className={`
+            flex items-center justify-center gap-2 rounded-lg font-medium
+            bg-gradient-to-r from-[var(--node-feature)] to-[color-mix(in_srgb,var(--node-feature)_85%,var(--node-dev))]
+            text-white shadow-[0_2px_8px_rgba(59,130,246,0.25)]
+            hover:shadow-[0_4px_12px_rgba(59,130,246,0.35)] hover:brightness-110
+            active:scale-[0.97] transition-all duration-200 cursor-pointer
+            ${collapsed ? 'w-9 h-9 mx-auto' : 'w-full h-9 text-[13px]'}
+          `}
+          title={collapsed ? 'New branch' : undefined}
+        >
+          <Plus size={16} strokeWidth={2.5} />
+          {!collapsed && <span>New branch</span>}
+        </button>
+      </div>
+
+      {/* Section Label */}
       <AnimatePresence>
         {!collapsed && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="px-3 pt-4 pb-2"
+            className="px-4 pt-4 pb-2"
           >
-            <button
-              onClick={onNewBranch}
-              className="flex w-full items-center justify-center gap-2
-                h-9 rounded-md text-[13px] font-medium
-                bg-[var(--gh-sidebar-hover)] text-[var(--gh-fg-on-emphasis)]
-                border border-[var(--gh-border-default)]
-                hover:bg-[#52525b] active:scale-[0.98]
-                transition-all cursor-pointer"
-            >
-              <Plus size={15} strokeWidth={2} />
-              New branch
-            </button>
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--gh-sidebar-text)] opacity-60">
+              Navigation
+            </span>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {collapsed && (
-        <div className="px-2 pt-4 pb-2">
-          <button
-            onClick={onNewBranch}
-            className="flex w-full items-center justify-center
-              h-9 w-9 mx-auto rounded-md
-              bg-[var(--gh-sidebar-hover)] text-[var(--gh-fg-on-emphasis)]
-              border border-[var(--gh-border-default)]
-              hover:bg-[#52525b] active:scale-[0.98]
-              transition-all cursor-pointer"
-            title="New branch"
-          >
-            <Plus size={15} strokeWidth={2} />
-          </button>
-        </div>
-      )}
-
-      <nav className="flex-1 py-2 space-y-1 px-2 overflow-y-auto">
+      {/* Nav Items */}
+      <nav className={`flex-1 space-y-1 overflow-y-auto ${collapsed ? 'px-2 pt-2' : 'px-3'}`}>
         {navItems.map(({ to, icon: Icon, label, shortcut }) => {
           const isActive = to === '/' ? location.pathname === '/' : location.pathname.startsWith(to);
 
@@ -82,28 +105,47 @@ export function Sidebar({ onNewBranch }: SidebarProps) {
               to={to}
               end={to === '/'}
               className={`
-                relative flex items-center gap-3 px-3 py-2 text-[13px] font-medium
-                rounded-md transition-colors no-underline group
+                relative flex items-center gap-3 py-2.5 text-[13px] font-medium
+                rounded-lg transition-all duration-200 no-underline group
+                ${collapsed ? 'justify-center px-0 w-9 h-9 mx-auto' : 'px-3'}
                 ${isActive
-                  ? 'bg-[var(--gh-sidebar-active)] text-white'
-                  : 'text-[var(--gh-sidebar-text)] hover:text-white hover:bg-[var(--gh-sidebar-hover)]'
+                  ? 'bg-[rgba(255,255,255,0.1)] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]'
+                  : 'text-[var(--gh-sidebar-text)] hover:text-white hover:bg-[rgba(255,255,255,0.06)]'
                 }
-                ${collapsed ? 'justify-center px-0' : ''}
               `}
               title={collapsed ? label : undefined}
             >
+              {/* Active indicator - glowing left bar */}
               {isActive && (
                 <motion.div
                   layoutId="sidebar-indicator"
-                  className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r-full bg-white"
-                  transition={{ type: 'spring', damping: 30, stiffness: 400 }}
+                  className={`absolute top-1/2 -translate-y-1/2 w-[3px] h-4 rounded-full
+                    bg-[var(--node-feature)] shadow-[0_0_8px_var(--node-feature)]
+                    ${collapsed ? '-left-1' : 'left-0'}
+                  `}
+                  transition={{ type: 'spring', damping: 25, stiffness: 350 }}
                 />
               )}
-              <Icon size={17} className="shrink-0" />
+
+              <Icon
+                size={18}
+                className={`shrink-0 transition-transform duration-200
+                  ${isActive ? 'text-[var(--node-feature)]' : ''}
+                  ${!collapsed ? 'group-hover:scale-110' : ''}
+                `}
+              />
+
               {!collapsed && (
                 <>
                   <span className="flex-1">{label}</span>
-                  <kbd className="hidden xl:inline text-[10px] text-[var(--gh-sidebar-text)] opacity-40 group-hover:opacity-60 bg-[rgba(255,255,255,0.06)] px-1.5 py-0.5 rounded font-mono leading-none">
+                  <kbd className={`
+                    text-[10px] font-mono leading-none px-1.5 py-0.5 rounded
+                    transition-all duration-200
+                    ${isActive
+                      ? 'bg-[rgba(255,255,255,0.1)] text-white/70'
+                      : 'bg-[rgba(255,255,255,0.04)] text-[var(--gh-sidebar-text)]/50 group-hover:bg-[rgba(255,255,255,0.08)] group-hover:text-white/60'
+                    }
+                  `}>
                     {shortcut}
                   </kbd>
                 </>
@@ -113,14 +155,58 @@ export function Sidebar({ onNewBranch }: SidebarProps) {
         })}
       </nav>
 
+      {/* Footer Section */}
+      <div className={`
+        border-t border-[rgba(255,255,255,0.06)] py-2
+        ${collapsed ? 'px-2' : 'px-3'}
+      `}>
+        {/* Theme Toggle */}
+        <button
+          onClick={toggleTheme}
+          className={`
+            flex items-center gap-3 py-2 text-[13px] font-medium
+            rounded-lg transition-all duration-200 cursor-pointer
+            text-[var(--gh-sidebar-text)] hover:text-white hover:bg-[rgba(255,255,255,0.06)]
+            ${collapsed ? 'justify-center w-9 h-9 mx-auto px-0' : 'w-full px-3'}
+          `}
+          title={collapsed ? (theme === 'dark' ? 'Light mode' : 'Dark mode') : undefined}
+        >
+          {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+          {!collapsed && <span>{theme === 'dark' ? 'Light mode' : 'Dark mode'}</span>}
+        </button>
+
+        {/* Settings */}
+        <button
+          className={`
+            flex items-center gap-3 py-2 text-[13px] font-medium
+            rounded-lg transition-all duration-200 cursor-pointer
+            text-[var(--gh-sidebar-text)] hover:text-white hover:bg-[rgba(255,255,255,0.06)]
+            ${collapsed ? 'justify-center w-9 h-9 mx-auto px-0' : 'w-full px-3'}
+          `}
+          title={collapsed ? 'Settings' : undefined}
+        >
+          <Settings size={18} />
+          {!collapsed && <span>Settings</span>}
+        </button>
+      </div>
+
+      {/* Collapse Toggle */}
       <button
         onClick={() => setCollapsed(!collapsed)}
-        className="flex items-center justify-center border-t border-[var(--gh-border-subtle)]
-          h-11 text-[var(--gh-sidebar-text)] hover:text-white
-          hover:bg-[var(--gh-sidebar-hover)] transition-colors cursor-pointer"
+        className={`
+          flex items-center justify-center h-10
+          border-t border-[rgba(255,255,255,0.06)]
+          text-[var(--gh-sidebar-text)] hover:text-white
+          hover:bg-[rgba(255,255,255,0.04)] transition-all duration-200 cursor-pointer
+        `}
         aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
       >
-        {collapsed ? <ChevronRight size={15} /> : <ChevronLeft size={15} />}
+        <motion.div
+          animate={{ rotate: collapsed ? 180 : 0 }}
+          transition={{ duration: 0.2 }}
+        >
+          <ChevronLeft size={16} />
+        </motion.div>
       </button>
     </aside>
   );
