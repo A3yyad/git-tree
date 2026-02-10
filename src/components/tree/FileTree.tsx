@@ -10,7 +10,7 @@ export function FileTree({ data }: FileTreeProps) {
   const [selectedPath, setSelectedPath] = useState<string | null>(null);
 
   return (
-    <div role="tree" className="font-mono text-sm">
+    <div role="tree" className="font-mono text-xs">
       {data.map((node) => (
         <TreeItem
           key={node.path}

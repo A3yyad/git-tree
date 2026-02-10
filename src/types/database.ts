@@ -29,6 +29,7 @@ export interface BranchMember {
 }
 
 export type TaskStatus = 'todo' | 'in_progress' | 'done';
+export type TaskPriority = 'low' | 'medium' | 'high';
 
 export interface Task {
   id: string;
@@ -36,13 +37,31 @@ export interface Task {
   title: string;
   description: string;
   status: TaskStatus;
+  priority: TaskPriority;
   assigned_to: string | null;
   created_by: string;
   position: number;
+  due_date: string | null;
   created_at: string;
   updated_at: string;
   assignee?: Profile;
   creator?: Profile;
+}
+
+export type ActivityType =
+  | 'branch_created'
+  | 'branch_archived'
+  | 'task_created'
+  | 'task_status_changed'
+  | 'task_completed';
+
+export interface Activity {
+  id: string;
+  type: ActivityType;
+  title: string;
+  description: string;
+  branch_name?: string;
+  created_at: string;
 }
 
 export interface TreeNode {

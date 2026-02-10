@@ -6,6 +6,8 @@ import { Dashboard } from '@/pages/Dashboard';
 import { BranchList } from '@/components/branches/BranchList';
 import { BranchDetail } from '@/pages/BranchDetail';
 import { RepositoryTree } from '@/pages/RepositoryTree';
+import { GraphView } from '@/pages/GraphView';
+import { TasksPage } from '@/pages/TasksPage';
 import { Login } from '@/pages/Login';
 import { Signup } from '@/pages/Signup';
 
@@ -24,6 +26,8 @@ export default function App() {
               <Route path="/" element={<Dashboard />} />
               <Route path="/branches" element={<BranchList />} />
               <Route path="/branches/:id" element={<BranchDetail />} />
+              <Route path="/tasks" element={<TasksPage />} />
+              <Route path="/graph" element={<GraphView />} />
               <Route path="/tree" element={<RepositoryTree />} />
             </Route>
           </Routes>

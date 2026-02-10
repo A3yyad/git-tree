@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { GitBranch } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
 
 export function Signup() {
   const { signUp, isConfigured } = useAuth();
@@ -28,12 +30,10 @@ export function Signup() {
       setError('Please fill in all fields');
       return;
     }
-
     if (password.length < 6) {
       setError('Password must be at least 6 characters');
       return;
     }
-
     if (password !== confirmPassword) {
       setError('Passwords do not match');
       return;
@@ -52,125 +52,103 @@ export function Signup() {
 
   if (success) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[var(--color-bg-secondary)] p-4">
-        <div className="w-full max-w-sm text-center">
+      <div className="flex min-h-screen items-center justify-center bg-[var(--gh-canvas-subtle)] p-4">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.95 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="w-full max-w-sm text-center"
+        >
           <div className="mb-4 flex justify-center">
-            <GitBranch size={40} className="text-[var(--color-success)]" />
+            <GitBranch size={36} className="text-[var(--gh-success)]" />
           </div>
-          <h1 className="text-2xl font-bold text-[var(--color-text)] mb-2">Check your email</h1>
-          <p className="text-sm text-[var(--color-text-secondary)] mb-6">
+          <h1 className="text-xl font-bold text-[var(--gh-fg-default)] mb-2">Check your email</h1>
+          <p className="text-xs text-[var(--gh-fg-muted)] mb-6">
             We've sent a confirmation link to <strong>{email}</strong>.
             Click the link to activate your account.
           </p>
-          <Button variant="secondary" onClick={() => navigate('/login')}>
+          <Button variant="secondary" size="sm" onClick={() => navigate('/login')}>
             Back to sign in
           </Button>
-        </div>
+        </motion.div>
       </div>
     );
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[var(--color-bg-secondary)] p-4">
-      <div className="w-full max-w-sm">
+    <div className="flex min-h-screen items-center justify-center bg-[var(--gh-canvas-subtle)] p-4">
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3 }}
+        className="w-full max-w-sm"
+      >
         <div className="mb-8 text-center">
           <div className="mb-4 flex justify-center">
-            <GitBranch size={40} className="text-[var(--color-text)]" />
+            <GitBranch size={36} className="text-[var(--gh-fg-default)]" />
           </div>
-          <h1 className="text-2xl font-bold text-[var(--color-text)]">Create your account</h1>
+          <h1 className="text-xl font-bold text-[var(--gh-fg-default)]">Create your account</h1>
         </div>
 
-        <div className="rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] p-6">
+        <div className="rounded-[var(--gh-radius-lg)] border border-[var(--gh-border-default)] bg-[var(--gh-canvas)] p-6">
           {!isConfigured && (
-            <div className="mb-4 rounded-md bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 p-3 text-xs text-[var(--color-warning)]">
+            <div className="mb-4 rounded-[var(--gh-radius-sm)] bg-[var(--gh-warning-subtle)] border border-[var(--gh-warning)]
+              p-3 text-[11px] text-[var(--gh-warning)]">
               Supabase is not configured. Authentication requires a Supabase project.
             </div>
           )}
 
           {error && (
-            <div className="mb-4 rounded-md bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 p-3 text-sm text-[var(--color-danger)]">
+            <div className="mb-4 rounded-[var(--gh-radius-sm)] bg-[var(--gh-danger-subtle)]
+              border border-[var(--gh-danger)] p-3 text-xs text-[var(--gh-danger)]">
               {error}
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label htmlFor="name" className="block text-sm font-medium text-[var(--color-text)] mb-1.5">
-                Full name
-              </label>
-              <input
-                id="name"
-                type="text"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                className="w-full rounded-md border border-[var(--color-border)] bg-[var(--color-bg)]
-                  px-3 py-2 text-sm text-[var(--color-text)] placeholder:text-[var(--color-text-tertiary)]
-                  focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:border-transparent"
-                placeholder="Jane Doe"
-              />
-            </div>
+            <Input
+              label="Full name"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              placeholder="Jane Doe"
+            />
 
-            <div>
-              <label htmlFor="email" className="block text-sm font-medium text-[var(--color-text)] mb-1.5">
-                Email address
-              </label>
-              <input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-md border border-[var(--color-border)] bg-[var(--color-bg)]
-                  px-3 py-2 text-sm text-[var(--color-text)] placeholder:text-[var(--color-text-tertiary)]
-                  focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:border-transparent"
-                placeholder="you@example.com"
-              />
-            </div>
+            <Input
+              label="Email address"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="you@example.com"
+            />
 
-            <div>
-              <label htmlFor="password" className="block text-sm font-medium text-[var(--color-text)] mb-1.5">
-                Password
-              </label>
-              <input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full rounded-md border border-[var(--color-border)] bg-[var(--color-bg)]
-                  px-3 py-2 text-sm text-[var(--color-text)] placeholder:text-[var(--color-text-tertiary)]
-                  focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:border-transparent"
-                placeholder="Min. 6 characters"
-              />
-            </div>
+            <Input
+              label="Password"
+              type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Min. 6 characters"
+            />
 
-            <div>
-              <label htmlFor="confirm" className="block text-sm font-medium text-[var(--color-text)] mb-1.5">
-                Confirm password
-              </label>
-              <input
-                id="confirm"
-                type="password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full rounded-md border border-[var(--color-border)] bg-[var(--color-bg)]
-                  px-3 py-2 text-sm text-[var(--color-text)] placeholder:text-[var(--color-text-tertiary)]
-                  focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:border-transparent"
-                placeholder="••••••••"
-              />
-            </div>
+            <Input
+              label="Confirm password"
+              type="password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              placeholder="••••••••"
+            />
 
-            <Button type="submit" variant="primary" className="w-full" disabled={loading}>
-              {loading ? 'Creating account...' : 'Create account'}
+            <Button type="submit" variant="primary" className="w-full" loading={loading}>
+              Create account
             </Button>
           </form>
         </div>
 
-        <p className="mt-4 text-center text-sm text-[var(--color-text-secondary)]">
+        <p className="mt-4 text-center text-xs text-[var(--gh-fg-muted)]">
           Already have an account?{' '}
-          <Link to="/login" className="text-[var(--color-accent)] hover:underline">
+          <Link to="/login" className="text-[var(--gh-accent)] hover:underline">
             Sign in
           </Link>
         </p>
-      </div>
+      </motion.div>
     </div>
   );
 }

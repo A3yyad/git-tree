@@ -55,7 +55,7 @@ export function TreeItem({ node, depth, selectedPath, onSelect }: TreeItemProps)
       sql: 'text-green-500',
       svg: 'text-pink-400',
     };
-    return <File size={16} className={colorMap[ext || ''] || 'text-[var(--color-text-tertiary)]'} />;
+    return <File size={16} className={colorMap[ext || ''] || 'text-[var(--gh-fg-subtle)]'} />;
   };
 
   return (
@@ -67,20 +67,20 @@ export function TreeItem({ node, depth, selectedPath, onSelect }: TreeItemProps)
         className={`
           flex items-center gap-1.5 py-1 px-2 cursor-pointer rounded-md
           text-sm select-none transition-colors
-          hover:bg-[var(--color-bg-tertiary)]
-          ${isSelected ? 'bg-[var(--color-accent)]/10 text-[var(--color-accent)]' : 'text-[var(--color-text)]'}
+          hover:bg-[var(--gh-canvas-subtle)]
+          ${isSelected ? 'bg-[var(--gh-accent-subtle)] text-[var(--gh-accent)]' : 'text-[var(--gh-fg-default)]'}
         `}
         style={{ paddingLeft: `${depth * 16 + 8}px` }}
       >
         {isFolder ? (
           <>
-            <span className="text-[var(--color-text-tertiary)]">
+            <span className="text-[var(--gh-fg-subtle)]">
               {expanded ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
             </span>
             {expanded ? (
-              <FolderOpen size={16} className="text-[var(--color-accent)] shrink-0" />
+              <FolderOpen size={16} className="text-[var(--gh-accent)] shrink-0" />
             ) : (
-              <Folder size={16} className="text-[var(--color-accent)] shrink-0" />
+              <Folder size={16} className="text-[var(--gh-accent)] shrink-0" />
             )}
           </>
         ) : (

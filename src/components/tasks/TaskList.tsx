@@ -1,10 +1,14 @@
 import { useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, Filter } from 'lucide-react';
+import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/Button';
 import { TaskCard } from './TaskCard';
 import { CreateTaskModal } from './CreateTaskModal';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { useTasks } from '@/hooks/useTasks';
 import type { TaskStatus } from '@/types/database';
+import { ListTodo } from 'lucide-react';
 
 interface TaskListProps {
   branchId: string;
@@ -29,20 +33,23 @@ export function TaskList({ branchId }: TaskListProps) {
   const handleCreate = async (title: string, description: string) => {
     const { error } = await createTask(title, description);
     if (error) throw new Error(error);
+    toast.success('Task created');
   };
 
   const handleStatusChange = async (taskId: string, status: TaskStatus) => {
     await updateTaskStatus(taskId, status);
+    if (status === 'done') toast.success('Task completed! 🎉');
   };
 
   const handleDelete = async (taskId: string) => {
     await deleteTask(taskId);
+    toast.success('Task deleted');
   };
 
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <div className="h-6 w-6 animate-spin rounded-full border-2 border-[var(--color-border)] border-t-[var(--color-accent)]" />
+        <div className="h-5 w-5 animate-spin rounded-full border-2 border-[var(--gh-border-default)] border-t-[var(--gh-accent)]" />
       </div>
     );
   }
@@ -50,60 +57,61 @@ export function TaskList({ branchId }: TaskListProps) {
   return (
     <div>
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-[var(--color-text)]">Tasks</h2>
-        <Button variant="primary" size="sm" onClick={() => setShowCreate(true)}>
-          <Plus size={14} />
+        <h2 className="text-sm font-semibold text-[var(--gh-fg-default)]">Tasks</h2>
+        <Button variant="primary" size="xs" onClick={() => setShowCreate(true)}>
+          <Plus size={13} />
           Add task
         </Button>
       </div>
 
-      <div className="mb-4 flex items-center gap-2 flex-wrap">
-        <Filter size={14} className="text-[var(--color-text-tertiary)]" />
+      {/* Filters */}
+      <div className="mb-3 flex items-center gap-1 flex-wrap">
+        <Filter size={12} className="text-[var(--gh-fg-subtle)] mr-1" />
         {(['all', 'todo', 'in_progress', 'done'] as const).map((filter) => {
           const labels: Record<string, string> = {
-            all: 'All',
-            todo: 'To do',
-            in_progress: 'In progress',
-            done: 'Done',
+            all: 'All', todo: 'To do', in_progress: 'In progress', done: 'Done',
           };
           return (
             <button
               key={filter}
               onClick={() => setStatusFilter(filter)}
-              className={`rounded-full px-3 py-1 text-xs font-medium transition-colors cursor-pointer
-                ${
-                  statusFilter === filter
-                    ? 'bg-[var(--color-accent)] text-white'
-                    : 'bg-[var(--color-bg-secondary)] text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-tertiary)]'
+              className={`rounded-full px-2 py-0.5 text-[11px] font-medium transition-colors cursor-pointer
+                ${statusFilter === filter
+                  ? 'bg-[var(--gh-accent)] text-white'
+                  : 'bg-[var(--gh-canvas-inset)] text-[var(--gh-fg-muted)] hover:text-[var(--gh-fg-default)]'
                 }
               `}
             >
               {labels[filter]}
-              <span className="ml-1.5 opacity-75">({counts[filter]})</span>
+              <span className="ml-1 opacity-70">({counts[filter]})</span>
             </button>
           );
         })}
       </div>
 
+      {/* Task list */}
       {filtered.length === 0 ? (
-        <div className="rounded-lg border border-dashed border-[var(--color-border)] p-8 text-center">
-          <p className="text-sm text-[var(--color-text-secondary)]">
-            {statusFilter === 'all'
-              ? 'No tasks yet. Add your first task.'
-              : `No tasks with status "${statusFilter.replace('_', ' ')}".`}
-          </p>
-        </div>
+        <EmptyState
+          icon={<ListTodo size={28} />}
+          title="No tasks"
+          description={statusFilter === 'all'
+            ? 'Add your first task to get started.'
+            : `No tasks with status "${statusFilter.replace('_', ' ')}".`
+          }
+        />
       ) : (
-        <div className="space-y-2">
-          {filtered.map((task) => (
-            <TaskCard
-              key={task.id}
-              task={task}
-              onStatusChange={handleStatusChange}
-              onDelete={handleDelete}
-            />
-          ))}
-        </div>
+        <motion.div layout className="space-y-2">
+          <AnimatePresence>
+            {filtered.map((task) => (
+              <TaskCard
+                key={task.id}
+                task={task}
+                onStatusChange={handleStatusChange}
+                onDelete={handleDelete}
+              />
+            ))}
+          </AnimatePresence>
+        </motion.div>
       )}
 
       <CreateTaskModal

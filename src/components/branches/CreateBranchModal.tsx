@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
+import { Input, Textarea } from '@/components/ui/Input';
+import { GitBranch } from 'lucide-react';
 
 interface CreateBranchModalProps {
   isOpen: boolean;
@@ -26,7 +28,6 @@ export function CreateBranchModal({ isOpen, onClose, onSubmit }: CreateBranchMod
       setError('Description is required');
       return;
     }
-    // Validate branch name format
     if (!/^[a-zA-Z0-9/_-]+$/.test(name.trim())) {
       setError('Branch name can only contain letters, numbers, hyphens, underscores, and slashes');
       return;
@@ -49,53 +50,36 @@ export function CreateBranchModal({ isOpen, onClose, onSubmit }: CreateBranchMod
     <Modal isOpen={isOpen} onClose={onClose} title="Create new branch">
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="rounded-md bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 p-3 text-sm text-[var(--color-danger)]">
+          <div className="rounded-[var(--gh-radius-sm)] bg-[var(--gh-danger-subtle)] border border-[var(--gh-danger)]
+            p-2.5 text-xs text-[var(--gh-danger)]">
             {error}
           </div>
         )}
 
-        <div>
-          <label htmlFor="branch-name" className="block text-sm font-medium text-[var(--color-text)] mb-1.5">
-            Branch name
-          </label>
-          <input
-            id="branch-name"
-            type="text"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="feature/my-feature"
-            className="w-full rounded-md border border-[var(--color-border)] bg-[var(--color-bg)]
-              px-3 py-2 text-sm text-[var(--color-text)] placeholder:text-[var(--color-text-tertiary)]
-              focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:border-transparent"
-            autoFocus
-          />
-          <p className="mt-1 text-xs text-[var(--color-text-tertiary)]">
-            Use format: feature/name, fix/name, or release/version
-          </p>
-        </div>
+        <Input
+          label="Branch name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder="feature/my-feature"
+          hint="Use format: feature/name, fix/name, or release/version"
+          icon={<GitBranch size={14} />}
+          autoFocus
+        />
 
-        <div>
-          <label htmlFor="branch-desc" className="block text-sm font-medium text-[var(--color-text)] mb-1.5">
-            Description <span className="text-[var(--color-danger)]">*</span>
-          </label>
-          <textarea
-            id="branch-desc"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="What will this branch accomplish?"
-            rows={3}
-            className="w-full rounded-md border border-[var(--color-border)] bg-[var(--color-bg)]
-              px-3 py-2 text-sm text-[var(--color-text)] placeholder:text-[var(--color-text-tertiary)]
-              focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:border-transparent resize-none"
-          />
-        </div>
+        <Textarea
+          label="Description"
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          placeholder="What will this branch accomplish?"
+          rows={3}
+        />
 
-        <div className="flex justify-end gap-3 pt-2">
-          <Button type="button" variant="secondary" onClick={onClose}>
+        <div className="flex justify-end gap-2 pt-2">
+          <Button type="button" variant="secondary" size="sm" onClick={onClose}>
             Cancel
           </Button>
-          <Button type="submit" variant="primary" disabled={loading}>
-            {loading ? 'Creating...' : 'Create branch'}
+          <Button type="submit" variant="primary" size="sm" loading={loading}>
+            Create branch
           </Button>
         </div>
       </form>

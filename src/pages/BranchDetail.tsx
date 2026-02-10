@@ -1,22 +1,10 @@
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, GitBranch, Clock } from 'lucide-react';
+import { formatDistanceToNow } from 'date-fns';
 import { Badge } from '@/components/ui/Badge';
 import { TaskList } from '@/components/tasks/TaskList';
 import { useBranches } from '@/hooks/useBranches';
-
-function timeAgo(dateStr: string): string {
-  const seconds = Math.floor((Date.now() - new Date(dateStr).getTime()) / 1000);
-  const intervals: [number, string][] = [
-    [86400, 'day'],
-    [3600, 'hour'],
-    [60, 'minute'],
-  ];
-  for (const [secs, label] of intervals) {
-    const count = Math.floor(seconds / secs);
-    if (count >= 1) return `${count} ${label}${count > 1 ? 's' : ''} ago`;
-  }
-  return 'just now';
-}
+import { SkeletonList } from '@/components/ui/Skeleton';
 
 export function BranchDetail() {
   const { id } = useParams<{ id: string }>();
@@ -25,8 +13,8 @@ export function BranchDetail() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center py-20">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-[var(--color-border)] border-t-[var(--color-accent)]" />
+      <div className="max-w-3xl">
+        <SkeletonList count={3} />
       </div>
     );
   }
@@ -34,12 +22,12 @@ export function BranchDetail() {
   if (!branch) {
     return (
       <div className="py-20 text-center">
-        <p className="text-lg font-medium text-[var(--color-text)]">Branch not found</p>
+        <p className="text-sm font-medium text-[var(--gh-fg-default)]">Branch not found</p>
         <Link
           to="/branches"
-          className="mt-2 inline-flex items-center gap-1 text-sm text-[var(--color-accent)]"
+          className="mt-2 inline-flex items-center gap-1 text-xs text-[var(--gh-accent)]"
         >
-          <ArrowLeft size={14} />
+          <ArrowLeft size={13} />
           Back to branches
         </Link>
       </div>
@@ -50,42 +38,41 @@ export function BranchDetail() {
     <div className="max-w-3xl">
       <Link
         to="/branches"
-        className="mb-4 inline-flex items-center gap-1 text-sm text-[var(--color-text-secondary)] hover:text-[var(--color-accent)] no-underline"
+        className="mb-4 inline-flex items-center gap-1 text-xs text-[var(--gh-fg-muted)]
+          hover:text-[var(--gh-accent)] no-underline transition-colors"
       >
-        <ArrowLeft size={14} />
+        <ArrowLeft size={13} />
         All branches
       </Link>
 
       {/* Branch header */}
-      <div className="mb-6 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] p-5">
+      <div className="mb-6 rounded-[var(--gh-radius-md)] border border-[var(--gh-border-default)] bg-[var(--gh-canvas)] p-5">
         <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <GitBranch size={22} className="text-[var(--color-accent)] shrink-0" />
-            <div>
-              <h1 className="text-xl font-bold text-[var(--color-text)]">{branch.name}</h1>
-              <p className="mt-1 text-sm text-[var(--color-text-secondary)]">
-                {branch.description}
-              </p>
+          <div className="flex items-center gap-3 min-w-0">
+            <GitBranch size={20} className="text-[var(--gh-accent)] shrink-0" />
+            <div className="min-w-0">
+              <h1 className="text-base font-bold text-[var(--gh-fg-default)] truncate">{branch.name}</h1>
+              <p className="mt-1 text-xs text-[var(--gh-fg-muted)]">{branch.description}</p>
             </div>
           </div>
-          <Badge variant={branch.status === 'active' ? 'success' : 'default'}>
+          <Badge variant={branch.status === 'active' ? 'success' : 'default'} dot>
             {branch.status}
           </Badge>
         </div>
 
-        <div className="mt-4 flex items-center gap-4 text-xs text-[var(--color-text-tertiary)] border-t border-[var(--color-border)] pt-3">
+        <div className="mt-4 flex items-center gap-4 text-[11px] text-[var(--gh-fg-subtle)]
+          border-t border-[var(--gh-border-muted)] pt-3">
           <span className="flex items-center gap-1">
-            <Clock size={12} />
-            Created {timeAgo(branch.created_at)}
+            <Clock size={11} />
+            Created {formatDistanceToNow(new Date(branch.created_at), { addSuffix: true })}
           </span>
           <span className="flex items-center gap-1">
-            <Clock size={12} />
-            Updated {timeAgo(branch.updated_at)}
+            <Clock size={11} />
+            Updated {formatDistanceToNow(new Date(branch.updated_at), { addSuffix: true })}
           </span>
         </div>
       </div>
 
-      {/* Tasks section */}
       <TaskList branchId={branch.id} />
     </div>
   );

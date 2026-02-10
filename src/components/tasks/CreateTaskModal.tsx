@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
+import { Input, Textarea } from '@/components/ui/Input';
 
 interface CreateTaskModalProps {
   isOpen: boolean;
@@ -40,50 +41,34 @@ export function CreateTaskModal({ isOpen, onClose, onSubmit }: CreateTaskModalPr
     <Modal isOpen={isOpen} onClose={onClose} title="Create new task">
       <form onSubmit={handleSubmit} className="space-y-4">
         {error && (
-          <div className="rounded-md bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 p-3 text-sm text-[var(--color-danger)]">
+          <div className="rounded-[var(--gh-radius-sm)] bg-[var(--gh-danger-subtle)] border border-[var(--gh-danger)]
+            p-2.5 text-xs text-[var(--gh-danger)]">
             {error}
           </div>
         )}
 
-        <div>
-          <label htmlFor="task-title" className="block text-sm font-medium text-[var(--color-text)] mb-1.5">
-            Title
-          </label>
-          <input
-            id="task-title"
-            type="text"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            placeholder="What needs to be done?"
-            className="w-full rounded-md border border-[var(--color-border)] bg-[var(--color-bg)]
-              px-3 py-2 text-sm text-[var(--color-text)] placeholder:text-[var(--color-text-tertiary)]
-              focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:border-transparent"
-            autoFocus
-          />
-        </div>
+        <Input
+          label="Title"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="What needs to be done?"
+          autoFocus
+        />
 
-        <div>
-          <label htmlFor="task-desc" className="block text-sm font-medium text-[var(--color-text)] mb-1.5">
-            Description
-          </label>
-          <textarea
-            id="task-desc"
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Add details about this task..."
-            rows={3}
-            className="w-full rounded-md border border-[var(--color-border)] bg-[var(--color-bg)]
-              px-3 py-2 text-sm text-[var(--color-text)] placeholder:text-[var(--color-text-tertiary)]
-              focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)] focus:border-transparent resize-none"
-          />
-        </div>
+        <Textarea
+          label="Description"
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          placeholder="Add details about this task..."
+          rows={3}
+        />
 
-        <div className="flex justify-end gap-3 pt-2">
-          <Button type="button" variant="secondary" onClick={onClose}>
+        <div className="flex justify-end gap-2 pt-2">
+          <Button type="button" variant="secondary" size="sm" onClick={onClose}>
             Cancel
           </Button>
-          <Button type="submit" variant="primary" disabled={loading}>
-            {loading ? 'Creating...' : 'Create task'}
+          <Button type="submit" variant="primary" size="sm" loading={loading}>
+            Create task
           </Button>
         </div>
       </form>
