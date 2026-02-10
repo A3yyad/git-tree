@@ -1,119 +1,128 @@
 @import "tailwindcss";
 
 /* ============================================================
-   GitTree Design System — Professional Dev-Tool Palette
-   Colors: GRAY · BLACK · RED · GREEN — NO blue accents
+   GitTree Design System — GitHub-Quality Developer Workstation
+   Base: Black/Gray · Branch colors: Red/Amber/Blue/Orange/Gray
    ============================================================ */
 
 :root {
   /* Surfaces */
   --gh-canvas:        #ffffff;
-  --gh-canvas-subtle: #f5f5f5;
-  --gh-canvas-inset:  #ebebeb;
+  --gh-canvas-subtle: #fafafa;
+  --gh-canvas-inset:  #f4f4f5;
   --gh-overlay:       #ffffff;
 
   /* Borders */
-  --gh-border-default: #d4d4d4;
-  --gh-border-muted:   #e5e5e5;
-  --gh-border-subtle:  #f0f0f0;
+  --gh-border-default: #e4e4e7;
+  --gh-border-muted:   #f4f4f5;
+  --gh-border-subtle:  #fafafa;
 
   /* Text */
-  --gh-fg-default:   #171717;
-  --gh-fg-muted:     #525252;
-  --gh-fg-subtle:    #737373;
+  --gh-fg-default:   #18181b;
+  --gh-fg-muted:     #71717a;
+  --gh-fg-subtle:    #a1a1aa;
   --gh-fg-on-emphasis:#ffffff;
 
-  /* Accent — GREEN (replaces all blue) */
-  --gh-accent:        #16a34a;
-  --gh-accent-emphasis:#15803d;
-  --gh-accent-subtle:  #dcfce7;
+  /* Primary accent — Neutral/Blue-gray (NOT green) */
+  --gh-accent:        #3f3f46;
+  --gh-accent-emphasis:#27272a;
+  --gh-accent-subtle:  #f4f4f5;
+  --gh-accent-muted:   #52525b;
 
   /* Status */
   --gh-success:       #16a34a;
-  --gh-success-subtle:#dcfce7;
-  --gh-warning:       #a16207;
-  --gh-warning-subtle:#fef9c3;
+  --gh-success-subtle:#f0fdf4;
+  --gh-warning:       #d97706;
+  --gh-warning-subtle:#fffbeb;
   --gh-danger:        #dc2626;
   --gh-danger-subtle: #fef2f2;
+  --gh-info:          #2563eb;
+  --gh-info-subtle:   #eff6ff;
 
   /* Header */
-  --gh-header-bg:    #0a0a0a;
+  --gh-header-bg:    #18181b;
   --gh-header-text:  #fafafa;
-  --gh-header-input: #1a1a1a;
-  --gh-header-hover: #2a2a2a;
+  --gh-header-input: #27272a;
+  --gh-header-hover: #3f3f46;
 
-  /* Sidebar — DARK */
-  --gh-sidebar:       #141414;
-  --gh-sidebar-text:  #a3a3a3;
-  --gh-sidebar-active:#1c1c1c;
-  --gh-sidebar-accent:#22c55e;
+  /* Sidebar */
+  --gh-sidebar:       #18181b;
+  --gh-sidebar-text:  #a1a1aa;
+  --gh-sidebar-active:#27272a;
+  --gh-sidebar-hover: #3f3f46;
 
   /* Shadows */
-  --gh-shadow-sm:  0 1px 2px rgba(0,0,0,0.05);
-  --gh-shadow-md:  0 4px 6px rgba(0,0,0,0.07);
-  --gh-shadow-lg:  0 10px 25px rgba(0,0,0,0.1);
-  --gh-shadow-xl:  0 20px 40px rgba(0,0,0,0.15);
+  --gh-shadow-sm:  0 1px 2px rgba(0,0,0,0.04);
+  --gh-shadow-md:  0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -2px rgba(0,0,0,0.05);
+  --gh-shadow-lg:  0 10px 15px -3px rgba(0,0,0,0.08), 0 4px 6px -4px rgba(0,0,0,0.05);
+  --gh-shadow-xl:  0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.05);
 
   /* Radii */
   --gh-radius-sm: 6px;
   --gh-radius-md: 8px;
   --gh-radius-lg: 12px;
+  --gh-radius-xl: 16px;
   --gh-radius-full: 9999px;
 
-  /* Graph node colors */
-  --node-main:    #a3a3a3;
-  --node-feature: #22c55e;
-  --node-fix:     #ef4444;
-  --node-release: #f59e0b;
-  --node-active:  #22c55e;
+  /* Branch/Node colors — MEANINGFUL */
+  --node-main:    #ef4444;  /* red */
+  --node-dev:     #f59e0b;  /* amber */
+  --node-feature: #3b82f6;  /* blue */
+  --node-fix:     #f97316;  /* orange */
+  --node-archived:#71717a;  /* gray */
+  --node-release: #8b5cf6;  /* purple */
 }
 
 .dark {
-  --gh-canvas:        #0a0a0a;
-  --gh-canvas-subtle: #141414;
-  --gh-canvas-inset:  #050505;
-  --gh-overlay:       #1a1a1a;
+  --gh-canvas:        #09090b;
+  --gh-canvas-subtle: #18181b;
+  --gh-canvas-inset:  #09090b;
+  --gh-overlay:       #1c1c1e;
 
-  --gh-border-default: #2a2a2a;
-  --gh-border-muted:   #1f1f1f;
-  --gh-border-subtle:  #171717;
+  --gh-border-default: #27272a;
+  --gh-border-muted:   #1f1f23;
+  --gh-border-subtle:  #18181b;
 
-  --gh-fg-default:   #f5f5f5;
-  --gh-fg-muted:     #a3a3a3;
-  --gh-fg-subtle:    #737373;
+  --gh-fg-default:   #fafafa;
+  --gh-fg-muted:     #a1a1aa;
+  --gh-fg-subtle:    #71717a;
   --gh-fg-on-emphasis:#ffffff;
 
-  --gh-accent:        #22c55e;
-  --gh-accent-emphasis:#4ade80;
-  --gh-accent-subtle:  #052e16;
+  --gh-accent:        #a1a1aa;
+  --gh-accent-emphasis:#d4d4d8;
+  --gh-accent-subtle:  #27272a;
+  --gh-accent-muted:   #71717a;
 
   --gh-success:       #22c55e;
   --gh-success-subtle:#052e16;
-  --gh-warning:       #eab308;
-  --gh-warning-subtle:#1a1500;
+  --gh-warning:       #f59e0b;
+  --gh-warning-subtle:#1c1500;
   --gh-danger:        #ef4444;
-  --gh-danger-subtle: #1f0000;
+  --gh-danger-subtle: #1c0a0a;
+  --gh-info:          #3b82f6;
+  --gh-info-subtle:   #0c1929;
 
-  --gh-header-bg:    #050505;
-  --gh-header-text:  #f5f5f5;
-  --gh-header-input: #141414;
-  --gh-header-hover: #1f1f1f;
+  --gh-header-bg:    #09090b;
+  --gh-header-text:  #fafafa;
+  --gh-header-input: #18181b;
+  --gh-header-hover: #27272a;
 
-  --gh-sidebar:       #0a0a0a;
-  --gh-sidebar-text:  #737373;
-  --gh-sidebar-active:#141414;
-  --gh-sidebar-accent:#22c55e;
+  --gh-sidebar:       #09090b;
+  --gh-sidebar-text:  #71717a;
+  --gh-sidebar-active:#18181b;
+  --gh-sidebar-hover: #27272a;
 
-  --gh-shadow-sm:  0 1px 2px rgba(0,0,0,0.3);
-  --gh-shadow-md:  0 4px 6px rgba(0,0,0,0.4);
-  --gh-shadow-lg:  0 10px 25px rgba(0,0,0,0.5);
-  --gh-shadow-xl:  0 20px 40px rgba(0,0,0,0.6);
+  --gh-shadow-sm:  0 1px 2px rgba(0,0,0,0.4);
+  --gh-shadow-md:  0 4px 6px rgba(0,0,0,0.5);
+  --gh-shadow-lg:  0 10px 25px rgba(0,0,0,0.6);
+  --gh-shadow-xl:  0 20px 40px rgba(0,0,0,0.7);
 
-  --node-main:    #737373;
-  --node-feature: #22c55e;
-  --node-fix:     #ef4444;
-  --node-release: #eab308;
-  --node-active:  #4ade80;
+  --node-main:    #f87171;  /* red-400 */
+  --node-dev:     #fbbf24;  /* amber-400 */
+  --node-feature: #60a5fa;  /* blue-400 */
+  --node-fix:     #fb923c;  /* orange-400 */
+  --node-archived:#71717a;  /* gray */
+  --node-release: #a78bfa;  /* purple-400 */
 }
 
 /* ============================================================
@@ -131,8 +140,8 @@ html {
 }
 
 body {
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI',
-    Helvetica, Arial, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
   font-size: 14px;
   line-height: 1.5;
   color: var(--gh-fg-default);
@@ -147,7 +156,7 @@ input, textarea, select, button {
 }
 
 a {
-  color: var(--gh-accent);
+  color: var(--gh-info);
   text-decoration: none;
 }
 a:hover {
@@ -155,24 +164,20 @@ a:hover {
 }
 
 ::selection {
-  background: var(--gh-accent-subtle);
+  background: var(--gh-info-subtle);
   color: var(--gh-fg-default);
 }
 
-/* Focus ring utility — GREEN */
-.focus-ring {
-  outline: none;
-}
+/* Focus ring — neutral */
 .focus-ring:focus-visible {
-  outline: 2px solid var(--gh-accent);
-  outline-offset: -2px;
-  border-radius: var(--gh-radius-sm);
+  outline: 2px solid var(--gh-fg-subtle);
+  outline-offset: 2px;
 }
 
-/* Scrollbar styling */
+/* Scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
@@ -186,7 +191,7 @@ a:hover {
 }
 
 /* ============================================================
-   React Flow overrides
+   React Flow Overrides
    ============================================================ */
 .react-flow__background {
   background-color: var(--gh-canvas) !important;
@@ -211,13 +216,42 @@ a:hover {
   background-color: var(--gh-canvas-subtle) !important;
   color: var(--gh-fg-default) !important;
 }
-
-/* Git graph custom edges */
 .react-flow__edge-path {
-  stroke-width: 2.5;
+  stroke-width: 2;
 }
 
-/* Graph node pulse animation */
+/* ============================================================
+   Animations
+   ============================================================ */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 currentColor; }
+  70% { box-shadow: 0 0 0 4px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+.animate-pulse-ring {
+  animation: pulse-ring 1s ease-out;
+}
+
+/* Container utility */
+.container-main {
+  max-width: 80rem; /* max-w-7xl */
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+}
 @keyframes node-pulse {
   0%, 100% { box-shadow: 0 0 0 0 rgba(34,197,94,0.4); }
   50%      { box-shadow: 0 0 0 6px rgba(34,197,94,0); }

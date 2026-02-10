@@ -7,7 +7,7 @@ import {
 } from 'recharts';
 import {
   GitBranch, ListTodo, CheckCircle2, TrendingUp,
-  ArrowRight, Loader2, Circle,
+  ArrowRight, Loader2, Circle, Activity,
 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { useBranches } from '@/hooks/useBranches';
@@ -37,14 +37,14 @@ function useAllTasks(branchIds: string[]) {
 
 const containerAnim = {
   hidden: { opacity: 0 },
-  show: { opacity: 1, transition: { staggerChildren: 0.06 } },
+  show: { opacity: 1, transition: { staggerChildren: 0.05 } },
 };
 const itemAnim = {
-  hidden: { opacity: 0, y: 12 },
-  show: { opacity: 1, y: 0 },
+  hidden: { opacity: 0, y: 16 },
+  show: { opacity: 1, y: 0, transition: { type: 'spring' as const, damping: 25 } },
 };
 
-const CHART_COLORS = ['var(--gh-fg-subtle)', 'var(--gh-warning)', 'var(--gh-success)'];
+const CHART_COLORS = ['var(--node-archived)', 'var(--node-dev)', 'var(--gh-success)'];
 
 export function Dashboard() {
   const { branches, loading: branchLoading } = useBranches();
@@ -77,45 +77,45 @@ export function Dashboard() {
 
   if (branchLoading || tasksLoading) {
     return (
-      <div>
-        <div className="h-7 w-32 rounded bg-[var(--gh-canvas-inset)] animate-pulse mb-6" />
+      <div className="container-main py-6">
+        <div className="h-8 w-40 rounded-lg bg-[var(--gh-canvas-subtle)] animate-pulse mb-6" />
         <SkeletonList count={4} />
       </div>
     );
   }
 
   return (
-    <motion.div variants={containerAnim} initial="hidden" animate="show" className="space-y-6">
+    <motion.div variants={containerAnim} initial="hidden" animate="show" className="container-main py-6 space-y-6">
       {/* Page heading */}
       <motion.div variants={itemAnim}>
-        <h1 className="text-lg font-bold text-[var(--gh-fg-default)]">Dashboard</h1>
-        <p className="text-xs text-[var(--gh-fg-muted)] mt-0.5">
-          Overview of your branches and tasks
+        <h1 className="text-xl font-semibold text-[var(--gh-fg-default)]">Dashboard</h1>
+        <p className="text-sm text-[var(--gh-fg-muted)] mt-1">
+          Overview of your branches and task progress
         </p>
       </motion.div>
 
       {/* Stat cards */}
-      <motion.div variants={itemAnim} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <motion.div variants={itemAnim} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
-          { label: 'Active branches', value: activeBranches.length, icon: GitBranch, color: 'var(--gh-fg-muted)' },
-          { label: 'Total tasks', value: allTasks.length, icon: ListTodo, color: 'var(--gh-warning)' },
+          { label: 'Active Branches', value: activeBranches.length, icon: GitBranch, color: 'var(--node-feature)' },
+          { label: 'Total Tasks', value: allTasks.length, icon: ListTodo, color: 'var(--node-dev)' },
           { label: 'Completed', value: doneCnt, icon: CheckCircle2, color: 'var(--gh-success)' },
-          { label: 'Completion', value: `${completionRate}%`, icon: TrendingUp, color: 'var(--gh-success)' },
+          { label: 'Completion Rate', value: `${completionRate}%`, icon: TrendingUp, color: completionRate >= 70 ? 'var(--gh-success)' : 'var(--node-dev)' },
         ].map(({ label, value, icon: Icon, color }) => (
           <div
             key={label}
-            className="rounded-[var(--gh-radius-md)] border border-[var(--gh-border-default)]
-              bg-[var(--gh-canvas)] p-4 flex items-center gap-3 transition-shadow hover:shadow-[var(--gh-shadow-sm)]"
+            className="rounded-xl border border-[var(--gh-border-default)]
+              bg-[var(--gh-canvas)] p-5 flex items-center gap-4 transition-shadow hover:shadow-md"
           >
             <div
-              className="flex h-9 w-9 items-center justify-center rounded-[var(--gh-radius-sm)]"
-              style={{ backgroundColor: `color-mix(in srgb, ${color} 15%, transparent)` }}
+              className="flex h-12 w-12 items-center justify-center rounded-xl"
+              style={{ backgroundColor: `color-mix(in srgb, ${color} 12%, transparent)` }}
             >
-              <Icon size={18} style={{ color }} />
+              <Icon size={22} style={{ color }} />
             </div>
             <div>
-              <p className="text-xl font-bold text-[var(--gh-fg-default)] leading-none">{value}</p>
-              <p className="text-[11px] text-[var(--gh-fg-muted)] mt-1">{label}</p>
+              <p className="text-2xl font-bold text-[var(--gh-fg-default)] leading-none">{value}</p>
+              <p className="text-xs text-[var(--gh-fg-muted)] mt-1.5">{label}</p>
             </div>
           </div>
         ))}
@@ -124,20 +124,20 @@ export function Dashboard() {
       {/* Charts row */}
       <motion.div variants={itemAnim} className="grid gap-4 lg:grid-cols-2">
         {/* Pie chart — task breakdown */}
-        <div className="rounded-[var(--gh-radius-md)] border border-[var(--gh-border-default)] bg-[var(--gh-canvas)] p-4">
-          <h3 className="text-xs font-semibold text-[var(--gh-fg-default)] mb-3">Task Breakdown</h3>
+        <div className="rounded-xl border border-[var(--gh-border-default)] bg-[var(--gh-canvas)] p-5">
+          <h3 className="text-sm font-semibold text-[var(--gh-fg-default)] mb-4">Task Status Breakdown</h3>
           {allTasks.length === 0 ? (
-            <p className="text-xs text-[var(--gh-fg-muted)] py-8 text-center">No tasks yet</p>
+            <p className="text-sm text-[var(--gh-fg-muted)] py-12 text-center">No tasks yet</p>
           ) : (
-            <div className="flex items-center gap-4">
-              <ResponsiveContainer width={120} height={120}>
+            <div className="flex items-center gap-6">
+              <ResponsiveContainer width={140} height={140}>
                 <PieChart>
                   <Pie
                     data={pieData}
                     cx="50%"
                     cy="50%"
-                    innerRadius={35}
-                    outerRadius={55}
+                    innerRadius={40}
+                    outerRadius={65}
                     dataKey="value"
                     stroke="none"
                   >
@@ -147,12 +147,12 @@ export function Dashboard() {
                   </Pie>
                 </PieChart>
               </ResponsiveContainer>
-              <div className="space-y-2">
+              <div className="space-y-3 flex-1">
                 {pieData.map((d, i) => (
-                  <div key={d.name} className="flex items-center gap-2 text-xs">
-                    <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: CHART_COLORS[i] }} />
-                    <span className="text-[var(--gh-fg-muted)]">{d.name}</span>
-                    <span className="font-semibold text-[var(--gh-fg-default)] ml-auto">{d.value}</span>
+                  <div key={d.name} className="flex items-center gap-3 text-sm">
+                    <span className="h-3 w-3 rounded-full shrink-0" style={{ backgroundColor: CHART_COLORS[i] }} />
+                    <span className="text-[var(--gh-fg-muted)] flex-1">{d.name}</span>
+                    <span className="font-semibold text-[var(--gh-fg-default)]">{d.value}</span>
                   </div>
                 ))}
               </div>
@@ -161,25 +161,27 @@ export function Dashboard() {
         </div>
 
         {/* Bar chart — tasks per branch */}
-        <div className="rounded-[var(--gh-radius-md)] border border-[var(--gh-border-default)] bg-[var(--gh-canvas)] p-4">
-          <h3 className="text-xs font-semibold text-[var(--gh-fg-default)] mb-3">Tasks per Branch</h3>
+        <div className="rounded-xl border border-[var(--gh-border-default)] bg-[var(--gh-canvas)] p-5">
+          <h3 className="text-sm font-semibold text-[var(--gh-fg-default)] mb-4">Tasks per Branch</h3>
           {barData.length === 0 ? (
-            <p className="text-xs text-[var(--gh-fg-muted)] py-8 text-center">No branches yet</p>
+            <p className="text-sm text-[var(--gh-fg-muted)] py-12 text-center">No branches yet</p>
           ) : (
-            <ResponsiveContainer width="100%" height={140}>
-              <BarChart data={barData}>
-                <XAxis dataKey="name" tick={{ fontSize: 10, fill: 'var(--gh-fg-subtle)' }} axisLine={false} tickLine={false} />
-                <YAxis tick={{ fontSize: 10, fill: 'var(--gh-fg-subtle)' }} axisLine={false} tickLine={false} width={20} />
+            <ResponsiveContainer width="100%" height={160}>
+              <BarChart data={barData} barCategoryGap="20%">
+                <XAxis dataKey="name" tick={{ fontSize: 11, fill: 'var(--gh-fg-subtle)' }} axisLine={false} tickLine={false} />
+                <YAxis tick={{ fontSize: 11, fill: 'var(--gh-fg-subtle)' }} axisLine={false} tickLine={false} width={24} />
                 <Tooltip
                   contentStyle={{
                     backgroundColor: 'var(--gh-overlay)',
                     border: '1px solid var(--gh-border-default)',
-                    borderRadius: 'var(--gh-radius-sm)',
-                    fontSize: '11px',
+                    borderRadius: '8px',
+                    fontSize: '12px',
                     color: 'var(--gh-fg-default)',
+                    boxShadow: 'var(--gh-shadow-lg)',
                   }}
+                  cursor={{ fill: 'var(--gh-canvas-subtle)' }}
                 />
-                <Bar dataKey="tasks" fill="var(--gh-accent)" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="tasks" fill="var(--node-feature)" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           )}
@@ -189,39 +191,39 @@ export function Dashboard() {
       {/* Bottom row — recent branches + activity feed */}
       <motion.div variants={itemAnim} className="grid gap-4 lg:grid-cols-2">
         {/* Recent branches */}
-        <div className="rounded-[var(--gh-radius-md)] border border-[var(--gh-border-default)] bg-[var(--gh-canvas)]">
-          <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--gh-border-muted)]">
-            <h3 className="text-xs font-semibold text-[var(--gh-fg-default)]">Recent branches</h3>
-            <Link to="/branches" className="flex items-center gap-0.5 text-[11px] text-[var(--gh-accent)] hover:underline">
-              View all <ArrowRight size={11} />
+        <div className="rounded-xl border border-[var(--gh-border-default)] bg-[var(--gh-canvas)] overflow-hidden">
+          <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--gh-border-muted)]">
+            <h3 className="text-sm font-semibold text-[var(--gh-fg-default)]">Recent Branches</h3>
+            <Link to="/branches" className="flex items-center gap-1 text-xs text-[var(--gh-info)] hover:underline">
+              View all <ArrowRight size={12} />
             </Link>
           </div>
           {activeBranches.length === 0 ? (
-            <p className="p-6 text-center text-xs text-[var(--gh-fg-muted)]">
+            <p className="p-8 text-center text-sm text-[var(--gh-fg-muted)]">
               No active branches.{' '}
-              <Link to="/branches" className="text-[var(--gh-accent)]">Create one</Link>
+              <Link to="/branches" className="text-[var(--gh-info)]">Create one</Link>
             </p>
           ) : (
             <ul className="divide-y divide-[var(--gh-border-muted)]">
               {activeBranches.slice(0, 4).map((branch) => (
                 <li key={branch.id}>
                   <Link
-                    to="/branches"
-                    className="flex items-center justify-between px-4 py-2.5
+                    to="/"
+                    className="flex items-center justify-between px-5 py-3
                       hover:bg-[var(--gh-canvas-subtle)] transition-colors no-underline"
                   >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <GitBranch size={14} className="text-[var(--gh-fg-subtle)] shrink-0" />
+                    <div className="flex items-center gap-3 min-w-0">
+                      <GitBranch size={16} className="text-[var(--gh-fg-subtle)] shrink-0" />
                       <div className="min-w-0">
-                        <p className="text-xs font-medium text-[var(--gh-accent)] truncate">{branch.name}</p>
-                        <p className="text-[11px] text-[var(--gh-fg-muted)] truncate">{branch.description}</p>
+                        <p className="text-sm font-medium text-[var(--gh-fg-default)] truncate">{branch.name}</p>
+                        <p className="text-xs text-[var(--gh-fg-muted)] truncate">{branch.description}</p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-1.5 shrink-0 ml-2">
+                    <div className="flex items-center gap-2 shrink-0 ml-3">
                       {branch.task_count !== undefined && branch.task_count > 0 && (
                         <Badge variant="info">{branch.task_count}</Badge>
                       )}
-                      <ArrowRight size={12} className="text-[var(--gh-fg-subtle)]" />
+                      <ArrowRight size={14} className="text-[var(--gh-fg-subtle)]" />
                     </div>
                   </Link>
                 </li>
@@ -231,22 +233,23 @@ export function Dashboard() {
         </div>
 
         {/* Activity feed */}
-        <div className="rounded-[var(--gh-radius-md)] border border-[var(--gh-border-default)] bg-[var(--gh-canvas)]">
-          <div className="px-4 py-3 border-b border-[var(--gh-border-muted)]">
-            <h3 className="text-xs font-semibold text-[var(--gh-fg-default)]">Recent activity</h3>
+        <div className="rounded-xl border border-[var(--gh-border-default)] bg-[var(--gh-canvas)] overflow-hidden">
+          <div className="flex items-center gap-2 px-5 py-4 border-b border-[var(--gh-border-muted)]">
+            <Activity size={14} className="text-[var(--gh-fg-muted)]" />
+            <h3 className="text-sm font-semibold text-[var(--gh-fg-default)]">Recent Activity</h3>
           </div>
           {recentActivity.length === 0 ? (
-            <p className="p-6 text-center text-xs text-[var(--gh-fg-muted)]">No recent activity</p>
+            <p className="p-8 text-center text-sm text-[var(--gh-fg-muted)]">No recent activity</p>
           ) : (
             <ul className="divide-y divide-[var(--gh-border-muted)]">
               {recentActivity.map((task) => (
-                <li key={task.id} className="flex items-start gap-2.5 px-4 py-2.5">
-                  {task.status === 'done' && <CheckCircle2 size={14} className="mt-0.5 text-[var(--gh-success)] shrink-0" />}
-                  {task.status === 'in_progress' && <Loader2 size={14} className="mt-0.5 text-[var(--gh-warning)] shrink-0 animate-spin" />}
-                  {task.status === 'todo' && <Circle size={14} className="mt-0.5 text-[var(--gh-fg-subtle)] shrink-0" />}
+                <li key={task.id} className="flex items-start gap-3 px-5 py-3">
+                  {task.status === 'done' && <CheckCircle2 size={16} className="mt-0.5 text-[var(--gh-success)] shrink-0" />}
+                  {task.status === 'in_progress' && <Loader2 size={16} className="mt-0.5 text-[var(--gh-warning)] shrink-0 animate-spin" />}
+                  {task.status === 'todo' && <Circle size={16} className="mt-0.5 text-[var(--gh-fg-subtle)] shrink-0" />}
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs text-[var(--gh-fg-default)] truncate">{task.title}</p>
-                    <p className="text-[11px] text-[var(--gh-fg-subtle)]">
+                    <p className="text-sm text-[var(--gh-fg-default)] truncate">{task.title}</p>
+                    <p className="text-xs text-[var(--gh-fg-subtle)] mt-0.5">
                       {formatDistanceToNow(new Date(task.updated_at), { addSuffix: true })}
                     </p>
                   </div>

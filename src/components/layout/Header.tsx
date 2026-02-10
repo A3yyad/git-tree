@@ -38,8 +38,8 @@ export function Header() {
 
   return (
     <header
-      className="sticky top-0 z-40 flex h-12 items-center justify-between gap-4
-        border-b border-[rgba(255,255,255,0.06)] bg-[var(--gh-header-bg)]
+      className="sticky top-0 z-40 flex h-13 items-center justify-between gap-4
+        border-b border-[var(--gh-border-subtle)] bg-[var(--gh-header-bg)]
         px-4 select-none"
     >
       {/* Left — logo */}
@@ -47,39 +47,39 @@ export function Header() {
         to="/"
         className="flex items-center gap-2.5 text-white no-underline shrink-0 hover:opacity-90 transition-opacity"
       >
-        <div className="flex h-7 w-7 items-center justify-center rounded-[var(--gh-radius-sm)] bg-[var(--gh-sidebar-accent)]">
-          <GitBranch size={16} className="text-black" />
+        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-zinc-800 border border-zinc-700">
+          <GitBranch size={17} className="text-white" />
         </div>
-        <span className="text-sm font-bold tracking-tight hidden sm:inline text-white">GitTree</span>
+        <span className="text-[15px] font-semibold tracking-tight hidden sm:inline text-white">GitTree</span>
       </Link>
 
       {/* Center — search bar */}
-      <div className="flex-1 max-w-md mx-auto">
+      <div className="flex-1 max-w-lg mx-auto">
         <div
           className={`
-            relative flex items-center h-8 rounded-[var(--gh-radius-sm)]
+            relative flex items-center h-9 rounded-lg
             border transition-all duration-200
             ${searchFocused
-              ? 'border-[var(--gh-sidebar-accent)] bg-[var(--gh-header-input)] ring-1 ring-[var(--gh-sidebar-accent)]/30'
-              : 'border-[rgba(255,255,255,0.1)] bg-[var(--gh-header-input)] hover:border-[rgba(255,255,255,0.15)]'}
+              ? 'border-zinc-500 bg-[var(--gh-header-input)] ring-1 ring-zinc-500/30'
+              : 'border-zinc-700 bg-[var(--gh-header-input)] hover:border-zinc-600'}
           `}
         >
-          <Search size={14} className={`ml-2.5 shrink-0 ${searchFocused ? 'text-[var(--gh-sidebar-accent)]' : 'text-[rgba(255,255,255,0.35)]'}`} />
+          <Search size={15} className={`ml-3 shrink-0 ${searchFocused ? 'text-zinc-300' : 'text-zinc-500'}`} />
           <input
             type="text"
             placeholder="Search branches, tasks…"
             onFocus={() => setSearchFocused(true)}
             onBlur={() => setSearchFocused(false)}
             className={`
-              flex-1 h-full bg-transparent border-none outline-none px-2 text-xs
-              placeholder:text-[rgba(255,255,255,0.3)]
-              ${searchFocused ? 'text-white' : 'text-[rgba(255,255,255,0.7)]'}
+              flex-1 h-full bg-transparent border-none outline-none px-2.5 text-[13px]
+              placeholder:text-zinc-500
+              ${searchFocused ? 'text-white' : 'text-zinc-300'}
             `}
           />
           {!searchFocused && (
-            <div className="flex items-center gap-0.5 mr-2 text-[10px] text-[rgba(255,255,255,0.25)]
-              border border-[rgba(255,255,255,0.1)] rounded px-1 py-0.5">
-              <Command size={9} />
+            <div className="flex items-center gap-0.5 mr-2.5 text-[10px] text-zinc-500
+              border border-zinc-700 rounded px-1.5 py-0.5">
+              <Command size={10} />
               <span>K</span>
             </div>
           )}
@@ -87,54 +87,54 @@ export function Header() {
       </div>
 
       {/* Right — actions */}
-      <div className="flex items-center gap-1 shrink-0">
+      <div className="flex items-center gap-1.5 shrink-0">
         <button
           onClick={toggleTheme}
-          className="rounded-[var(--gh-radius-sm)] p-1.5 text-[rgba(255,255,255,0.5)]
-            hover:text-white hover:bg-[rgba(255,255,255,0.08)] transition-colors cursor-pointer"
+          className="rounded-lg p-2 text-zinc-400
+            hover:text-white hover:bg-zinc-800 transition-colors cursor-pointer"
           aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
         >
-          {theme === 'light' ? <Moon size={16} /> : <Sun size={16} />}
+          {theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}
         </button>
 
         {isConfigured && user ? (
           <div className="relative" ref={menuRef}>
             <button
               onClick={() => setUserMenuOpen(!userMenuOpen)}
-              className="flex items-center gap-1.5 rounded-[var(--gh-radius-sm)] px-2 py-1
-                text-[rgba(255,255,255,0.7)] hover:text-white hover:bg-[rgba(255,255,255,0.08)]
+              className="flex items-center gap-2 rounded-lg px-2 py-1.5
+                text-zinc-300 hover:text-white hover:bg-zinc-800
                 transition-colors cursor-pointer"
             >
-              <div className="flex h-6 w-6 items-center justify-center rounded-full
-                bg-[var(--gh-sidebar-accent)] text-black text-[10px] font-bold">
-                {profile?.full_name?.[0]?.toUpperCase() || <User size={12} />}
+              <div className="flex h-7 w-7 items-center justify-center rounded-full
+                bg-zinc-700 text-white text-[11px] font-semibold">
+                {profile?.full_name?.[0]?.toUpperCase() || <User size={14} />}
               </div>
-              <ChevronDown size={12} className="opacity-50" />
+              <ChevronDown size={13} className="text-zinc-500" />
             </button>
 
             <AnimatePresence>
               {userMenuOpen && (
                 <motion.div
-                  initial={{ opacity: 0, y: -4, scale: 0.97 }}
+                  initial={{ opacity: 0, y: -6, scale: 0.96 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -4, scale: 0.97 }}
-                  transition={{ duration: 0.12 }}
-                  className="absolute right-0 top-10 w-52 rounded-[var(--gh-radius-md)]
+                  exit={{ opacity: 0, y: -6, scale: 0.96 }}
+                  transition={{ duration: 0.15, ease: 'easeOut' }}
+                  className="absolute right-0 top-12 w-56 rounded-xl
                     border border-[var(--gh-border-default)] bg-[var(--gh-overlay)]
-                    shadow-[var(--gh-shadow-xl)] py-1 z-50"
+                    shadow-[var(--gh-shadow-xl)] py-1.5 z-50 overflow-hidden"
                 >
-                  <div className="px-3 py-2 border-b border-[var(--gh-border-muted)]">
-                    <p className="text-xs font-semibold text-[var(--gh-fg-default)] truncate">
+                  <div className="px-3 py-2.5 border-b border-[var(--gh-border-muted)]">
+                    <p className="text-sm font-semibold text-[var(--gh-fg-default)] truncate">
                       {profile?.full_name || 'User'}
                     </p>
-                    <p className="text-[11px] text-[var(--gh-fg-muted)] truncate">{user.email}</p>
+                    <p className="text-xs text-[var(--gh-fg-muted)] truncate mt-0.5">{user.email}</p>
                   </div>
                   <button
                     onClick={() => { signOut(); setUserMenuOpen(false); }}
-                    className="flex w-full items-center gap-2 px-3 py-2 text-xs text-[var(--gh-fg-muted)]
+                    className="flex w-full items-center gap-2.5 px-3 py-2 text-[13px] text-[var(--gh-fg-muted)]
                       hover:bg-[var(--gh-danger)] hover:text-white transition-colors cursor-pointer"
                   >
-                    <LogOut size={14} />
+                    <LogOut size={15} />
                     Sign out
                   </button>
                 </motion.div>
@@ -142,22 +142,22 @@ export function Header() {
             </AnimatePresence>
           </div>
         ) : !isConfigured ? (
-          <span className="text-[10px] text-[rgba(255,255,255,0.4)] bg-[rgba(255,255,255,0.06)] px-2 py-1 rounded-[var(--gh-radius-sm)]">
+          <span className="text-[11px] text-zinc-500 bg-zinc-800 px-2.5 py-1 rounded-lg border border-zinc-700">
             Demo Mode
           </span>
         ) : (
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-2">
             <Link to="/login">
-              <button className="h-7 px-3 text-xs font-medium text-[rgba(255,255,255,0.7)]
-                hover:text-white transition-colors cursor-pointer rounded-[var(--gh-radius-sm)]
-                hover:bg-[rgba(255,255,255,0.08)]">
+              <button className="h-8 px-3.5 text-[13px] font-medium text-zinc-300
+                hover:text-white transition-colors cursor-pointer rounded-lg
+                hover:bg-zinc-800">
                 Sign in
               </button>
             </Link>
             <Link to="/signup">
-              <button className="h-7 px-3 text-xs font-medium text-black bg-[var(--gh-sidebar-accent)]
-                rounded-[var(--gh-radius-sm)] hover:brightness-110
-                transition-all cursor-pointer border border-transparent">
+              <button className="h-8 px-3.5 text-[13px] font-medium text-white bg-zinc-700
+                rounded-lg hover:bg-zinc-600
+                transition-all cursor-pointer border border-zinc-600">
                 Sign up
               </button>
             </Link>
