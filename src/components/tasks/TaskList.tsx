@@ -1,18 +1,20 @@
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, Filter } from 'lucide-react';
+import { useState, useMemo } from 'react';
+import { AnimatePresence } from 'framer-motion';
+import { Plus, ListTodo } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/Button';
-import { TaskCard } from './TaskCard';
 import { CreateTaskModal } from './CreateTaskModal';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { SegmentedFilter } from '@/components/ui/FilterBar';
+import { TaskRow, TaskRowSkeletonList } from '@/components/ui/TaskRow';
 import { useTasks } from '@/hooks/useTasks';
 import type { TaskStatus } from '@/types/database';
-import { ListTodo } from 'lucide-react';
 
 interface TaskListProps {
   branchId: string;
 }
+
+const statusFlow: TaskStatus[] = ['todo', 'in_progress', 'done'];
 
 export function TaskList({ branchId }: TaskListProps) {
   const { tasks, loading, createTask, updateTaskStatus, deleteTask } = useTasks(branchId);
@@ -23,12 +25,19 @@ export function TaskList({ branchId }: TaskListProps) {
     statusFilter === 'all' ? true : t.status === statusFilter
   );
 
-  const counts = {
+  const counts = useMemo(() => ({
     all: tasks.length,
     todo: tasks.filter((t) => t.status === 'todo').length,
     in_progress: tasks.filter((t) => t.status === 'in_progress').length,
     done: tasks.filter((t) => t.status === 'done').length,
-  };
+  }), [tasks]);
+
+  const filterOptions = [
+    { value: 'all' as const, label: 'All', count: counts.all },
+    { value: 'todo' as const, label: 'Todo', count: counts.todo },
+    { value: 'in_progress' as const, label: 'In Progress', count: counts.in_progress },
+    { value: 'done' as const, label: 'Done', count: counts.done },
+  ];
 
   const handleCreate = async (title: string, description: string) => {
     const { error } = await createTask(title, description);
@@ -36,9 +45,12 @@ export function TaskList({ branchId }: TaskListProps) {
     toast.success('Task created');
   };
 
-  const handleStatusChange = async (taskId: string, status: TaskStatus) => {
-    await updateTaskStatus(taskId, status);
-    if (status === 'done') toast.success('Task completed! 🎉');
+  const handleStatusChange = async (taskId: string) => {
+    const task = tasks.find((t) => t.id === taskId);
+    if (!task) return;
+    const next = statusFlow[(statusFlow.indexOf(task.status) + 1) % statusFlow.length];
+    await updateTaskStatus(taskId, next);
+    if (next === 'done') toast.success('Task completed! 🎉');
   };
 
   const handleDelete = async (taskId: string) => {
@@ -47,16 +59,13 @@ export function TaskList({ branchId }: TaskListProps) {
   };
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <div className="h-5 w-5 animate-spin rounded-full border-2 border-[var(--gh-border-default)] border-t-[var(--gh-accent)]" />
-      </div>
-    );
+    return <TaskRowSkeletonList count={3} />;
   }
 
   return (
-    <div>
-      <div className="mb-4 flex items-center justify-between">
+    <div className="space-y-4">
+      {/* Header */}
+      <div className="flex items-center justify-between">
         <h2 className="text-sm font-semibold text-[var(--gh-fg-default)]">Tasks</h2>
         <Button variant="primary" size="xs" onClick={() => setShowCreate(true)}>
           <Plus size={13} />
@@ -65,29 +74,11 @@ export function TaskList({ branchId }: TaskListProps) {
       </div>
 
       {/* Filters */}
-      <div className="mb-3 flex items-center gap-1 flex-wrap">
-        <Filter size={12} className="text-[var(--gh-fg-subtle)] mr-1" />
-        {(['all', 'todo', 'in_progress', 'done'] as const).map((filter) => {
-          const labels: Record<string, string> = {
-            all: 'All', todo: 'To do', in_progress: 'In progress', done: 'Done',
-          };
-          return (
-            <button
-              key={filter}
-              onClick={() => setStatusFilter(filter)}
-              className={`rounded-full px-2 py-0.5 text-[11px] font-medium transition-colors cursor-pointer
-                ${statusFilter === filter
-                  ? 'bg-[var(--gh-accent)] text-white'
-                  : 'bg-[var(--gh-canvas-inset)] text-[var(--gh-fg-muted)] hover:text-[var(--gh-fg-default)]'
-                }
-              `}
-            >
-              {labels[filter]}
-              <span className="ml-1 opacity-70">({counts[filter]})</span>
-            </button>
-          );
-        })}
-      </div>
+      <SegmentedFilter
+        options={filterOptions}
+        value={statusFilter}
+        onChange={setStatusFilter}
+      />
 
       {/* Task list */}
       {filtered.length === 0 ? (
@@ -96,14 +87,14 @@ export function TaskList({ branchId }: TaskListProps) {
           title="No tasks"
           description={statusFilter === 'all'
             ? 'Add your first task to get started.'
-            : `No tasks with status "${statusFilter.replace('_', ' ')}".`
+            : `No ${statusFilter.replace('_', ' ')} tasks.`
           }
         />
       ) : (
-        <motion.div layout className="space-y-2">
-          <AnimatePresence>
+        <div className="space-y-2">
+          <AnimatePresence mode="popLayout">
             {filtered.map((task) => (
-              <TaskCard
+              <TaskRow
                 key={task.id}
                 task={task}
                 onStatusChange={handleStatusChange}
@@ -111,7 +102,7 @@ export function TaskList({ branchId }: TaskListProps) {
               />
             ))}
           </AnimatePresence>
-        </motion.div>
+        </div>
       )}
 
       <CreateTaskModal

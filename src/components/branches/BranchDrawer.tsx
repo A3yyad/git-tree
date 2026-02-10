@@ -5,15 +5,16 @@ import toast from 'react-hot-toast';
 import {
   Clock, Plus, Circle, Loader2, CheckCircle2, MoreHorizontal,
   Trash2, GitBranch, CalendarDays, Activity,
-  Pencil, Archive, RotateCcw, X, User, Search,
+  Pencil, Archive, RotateCcw, X,
 } from 'lucide-react';
 import { Drawer } from '@/components/ui/Drawer';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
-import { StatusChip } from '@/components/ui/StatusChip';
 import { Input, Textarea } from '@/components/ui/Input';
 import { Panel, SectionTitle, Divider } from '@/components/ui/Panel';
 import { Tabs, TabList, TabTrigger, TabContent } from '@/components/ui/Tabs';
+import { TaskRow, TaskRowSkeletonList } from '@/components/ui/TaskRow';
+import { SearchInput } from '@/components/ui/FilterBar';
 import { useTasks } from '@/hooks/useTasks';
 import type { Branch, TaskStatus } from '@/types/database';
 
@@ -353,19 +354,12 @@ function BranchDrawerContent({ branch, onClose }: { branch: Branch; onClose: () 
                 <Plus size={14} />
                 New task
               </Button>
-              <div className="flex-1 relative">
-                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--gh-fg-subtle)]" />
-                <input
-                  type="text"
-                  value={taskSearch}
-                  onChange={(e) => setTaskSearch(e.target.value)}
-                  placeholder="Search tasks..."
-                  className="w-full h-8 pl-9 pr-3 rounded-lg text-sm
-                    border border-[var(--gh-border-default)] bg-[var(--gh-canvas)]
-                    text-[var(--gh-fg-default)] placeholder:text-[var(--gh-fg-subtle)]
-                    focus:outline-none focus:ring-2 focus:ring-[var(--gh-accent)]"
-                />
-              </div>
+              <SearchInput
+                value={taskSearch}
+                onChange={setTaskSearch}
+                placeholder="Search tasks..."
+                className="flex-1"
+              />
             </div>
 
             {/* Create task form */}
@@ -418,9 +412,7 @@ function BranchDrawerContent({ branch, onClose }: { branch: Branch; onClose: () 
 
             {/* Task list */}
             {loading ? (
-              <div className="flex items-center justify-center py-16">
-                <Loader2 size={24} className="animate-spin text-[var(--gh-fg-subtle)]" />
-              </div>
+              <TaskRowSkeletonList count={3} />
             ) : filteredTasks.length === 0 ? (
               <div className="py-16 text-center">
                 <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-[var(--gh-canvas-subtle)] mb-3">
@@ -435,68 +427,14 @@ function BranchDrawerContent({ branch, onClose }: { branch: Branch; onClose: () 
               </div>
             ) : (
               <div className="space-y-2">
-                <AnimatePresence>
+                <AnimatePresence mode="popLayout">
                   {filteredTasks.map((task) => (
-                    <motion.div
+                    <TaskRow
                       key={task.id}
-                      layout
-                      initial={{ opacity: 0, y: 10 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, scale: 0.95 }}
-                      className={`
-                        group flex items-start gap-3 rounded-xl
-                        border border-[var(--gh-border-muted)] bg-[var(--gh-canvas)]
-                        hover:border-[var(--gh-border-default)] hover:shadow-sm
-                        p-4 transition-all
-                        ${task.status === 'done' ? 'opacity-60' : ''}
-                      `}
-                    >
-                      {/* Status toggle */}
-                      <button
-                        onClick={() => cycleStatus(task.id, task.status)}
-                        className="mt-0.5 shrink-0 cursor-pointer transition-transform hover:scale-110"
-                        title="Click to change status"
-                      >
-                        {task.status === 'todo' && <Circle size={20} className="text-[var(--gh-fg-subtle)]" />}
-                        {task.status === 'in_progress' && <Loader2 size={20} className="text-[var(--gh-warning)] animate-spin" />}
-                        {task.status === 'done' && <CheckCircle2 size={20} className="text-[var(--gh-success)]" />}
-                      </button>
-
-                      {/* Task content */}
-                      <div className="flex-1 min-w-0">
-                        <p className={`text-sm font-medium text-[var(--gh-fg-default)] leading-snug
-                          ${task.status === 'done' ? 'line-through' : ''}`}>
-                          {task.title}
-                        </p>
-                        {task.description && (
-                          <p className="text-xs text-[var(--gh-fg-muted)] line-clamp-2 mt-1 leading-relaxed">
-                            {task.description}
-                          </p>
-                        )}
-                        <div className="flex items-center gap-2 mt-2.5">
-                          <StatusChip status={task.status} size="sm" />
-                          {task.priority === 'high' && (
-                            <Badge variant="danger">High</Badge>
-                          )}
-                          {/* Assignee placeholder */}
-                          <div className="ml-auto flex items-center gap-1.5">
-                            <div className="h-5 w-5 rounded-full bg-[var(--gh-canvas-subtle)] flex items-center justify-center">
-                              <User size={10} className="text-[var(--gh-fg-subtle)]" />
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-
-                      {/* Delete button */}
-                      <button
-                        onClick={() => handleDeleteTask(task.id)}
-                        className="shrink-0 p-2 rounded-lg text-[var(--gh-fg-subtle)]
-                          hover:text-[var(--gh-danger)] hover:bg-[var(--gh-danger-subtle)]
-                          opacity-0 group-hover:opacity-100 transition-all cursor-pointer"
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    </motion.div>
+                      task={task}
+                      onStatusChange={(id) => cycleStatus(id, task.status)}
+                      onDelete={handleDeleteTask}
+                    />
                   ))}
                 </AnimatePresence>
               </div>
