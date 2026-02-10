@@ -1,0 +1,244 @@
+===============================================================
+ GIT BRANCHING STRATEGY - GitTree Project
+===============================================================
+
+This document describes the branching model and workflow used
+in the GitTree project. It follows a modified GitFlow strategy
+optimized for small-to-medium teams deploying to Vercel.
+
+
+---------------------------------------------------------------
+ 1. BRANCH OVERVIEW
+---------------------------------------------------------------
+
+  main        →  Production-ready code. Always deployable.
+  develop     →  Integration branch. All features merge here.
+  feature/*   →  New features or enhancements.
+  fix/*       →  Bug fixes (non-critical).
+  hotfix/*    →  Critical production fixes.
+  release/*   →  Pre-release stabilization.
+
+
+---------------------------------------------------------------
+ 2. BRANCH HIERARCHY
+---------------------------------------------------------------
+
+  main
+   └── develop
+        ├── feature/user-auth
+        ├── feature/branch-management
+        ├── feature/task-system
+        ├── fix/sidebar-collapse
+        └── release/1.0.0
+
+
+---------------------------------------------------------------
+ 3. WORKFLOW: CREATING A NEW FEATURE
+---------------------------------------------------------------
+
+  IF new feature is needed:
+    1. PULL latest changes from develop
+       $ git checkout develop
+       $ git pull origin develop
+
+    2. CREATE a new feature branch
+       $ git checkout -b feature/my-feature-name
+
+    3. WORK on the feature locally
+       - Write code
+       - Write tests
+       - Follow code style guidelines
+
+    4. COMMIT changes with descriptive messages
+       $ git add .
+       $ git commit -m "feat: add user authentication flow"
+
+    5. PUSH the branch to GitHub
+       $ git push origin feature/my-feature-name
+
+    6. OPEN a Pull Request into develop
+       - Title: "feat: description of the feature"
+       - Add description and screenshots
+       - Request code review
+
+    7. AFTER approval:
+       MERGE pull request into develop
+       DELETE the feature branch
+
+  END
+
+
+---------------------------------------------------------------
+ 4. WORKFLOW: FIXING A BUG
+---------------------------------------------------------------
+
+  IF bug is found in develop:
+    1. CREATE fix branch from develop
+       $ git checkout develop
+       $ git pull origin develop
+       $ git checkout -b fix/describe-the-bug
+
+    2. FIX the bug locally
+    3. TEST the fix
+    4. COMMIT with a clear message
+       $ git commit -m "fix: resolve sidebar collapse on mobile"
+
+    5. PUSH and open Pull Request into develop
+    6. MERGE after review
+
+  END
+
+  IF bug is critical and in production:
+    1. CREATE hotfix branch from main
+       $ git checkout main
+       $ git pull origin main
+       $ git checkout -b hotfix/critical-issue
+
+    2. FIX the issue
+    3. TEST thoroughly
+    4. OPEN Pull Request into main AND develop
+    5. MERGE into both branches
+    6. TAG the release
+       $ git tag -a v1.0.1 -m "Hotfix: critical issue"
+
+  END
+
+
+---------------------------------------------------------------
+ 5. WORKFLOW: PREPARING A RELEASE
+---------------------------------------------------------------
+
+  WHEN develop is ready for production:
+    1. CREATE release branch from develop
+       $ git checkout develop
+       $ git pull origin develop
+       $ git checkout -b release/1.0.0
+
+    2. PERFORM final checks:
+       - Run all tests
+       - Update version numbers
+       - Update CHANGELOG
+       - Fix any last-minute issues
+
+    3. OPEN Pull Request into main
+       - Title: "release: v1.0.0"
+       - Include release notes
+
+    4. AFTER approval:
+       MERGE into main
+       TAG the release
+       $ git tag -a v1.0.0 -m "Release 1.0.0"
+       $ git push origin --tags
+
+    5. ALSO merge release branch back into develop
+       (to include any release fixes)
+
+    6. DELETE the release branch
+
+  END
+
+
+---------------------------------------------------------------
+ 6. WORKFLOW: DEPLOYING TO VERCEL
+---------------------------------------------------------------
+
+  Vercel auto-deploys from the main branch.
+
+  DEPLOYMENT FLOW:
+    1. Code is merged into main via Pull Request
+    2. Vercel detects the push to main
+    3. Vercel runs the build command: npm run build
+    4. If build succeeds → deployed to production
+    5. If build fails → deployment blocked, team notified
+
+  PREVIEW DEPLOYMENTS:
+    - Every Pull Request gets a preview URL from Vercel
+    - Use preview deployments to test before merging
+    - Share preview URLs with reviewers
+
+  ENVIRONMENT VARIABLES:
+    - Set VITE_SUPABASE_URL in Vercel dashboard
+    - Set VITE_SUPABASE_ANON_KEY in Vercel dashboard
+    - Never commit .env files to the repository
+
+
+---------------------------------------------------------------
+ 7. COMMIT MESSAGE CONVENTION
+---------------------------------------------------------------
+
+  FORMAT: <type>: <short description>
+
+  TYPES:
+    feat:     New feature
+    fix:      Bug fix
+    docs:     Documentation only
+    style:    Formatting, no code change
+    refactor: Code restructure, no behavior change
+    test:     Adding or updating tests
+    chore:    Build process, dependency updates
+
+  EXAMPLES:
+    feat: add branch creation modal
+    fix: resolve task status not updating
+    docs: update README with setup instructions
+    refactor: extract auth logic into custom hook
+    chore: update Supabase to v2.40
+
+
+---------------------------------------------------------------
+ 8. PULL REQUEST CHECKLIST
+---------------------------------------------------------------
+
+  BEFORE opening a Pull Request:
+    [ ] Code compiles without errors
+    [ ] No console warnings or errors
+    [ ] UI tested in both light and dark modes
+    [ ] Responsive design verified
+    [ ] Commit messages follow convention
+    [ ] Branch is up to date with target branch
+    [ ] No unnecessary files committed
+
+
+---------------------------------------------------------------
+ 9. BRANCH NAMING EXAMPLES
+---------------------------------------------------------------
+
+  GOOD:
+    feature/user-authentication
+    feature/branch-crud-operations
+    fix/sidebar-navigation-mobile
+    hotfix/login-session-expired
+    release/1.2.0
+
+  BAD:
+    my-branch
+    test123
+    fix
+    new-stuff
+    john-working
+
+
+---------------------------------------------------------------
+ 10. LOCAL DEVELOPMENT CHECKLIST
+---------------------------------------------------------------
+
+  DAILY WORKFLOW:
+    1. START: Pull latest from develop
+       $ git checkout develop
+       $ git pull origin develop
+
+    2. SWITCH to your feature branch
+       $ git checkout feature/my-feature
+       $ git rebase develop  (keep your branch up to date)
+
+    3. WORK: Make changes, test locally
+       $ npm run dev
+
+    4. COMMIT frequently with small, focused commits
+
+    5. END OF DAY: Push your branch
+       $ git push origin feature/my-feature
+
+===============================================================
+ END OF BRANCHING STRATEGY
+===============================================================
