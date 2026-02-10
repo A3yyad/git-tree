@@ -12,8 +12,8 @@ interface ModalProps {
 
 const widths = {
   sm: 'max-w-sm',
-  md: 'max-w-lg',
-  lg: 'max-w-2xl',
+  md: 'max-w-md',
+  lg: 'max-w-xl',
 };
 
 export function Modal({ isOpen, onClose, title, children, width = 'md' }: ModalProps) {
@@ -43,39 +43,39 @@ export function Modal({ isOpen, onClose, title, children, width = 'md' }: ModalP
           exit={{ opacity: 0 }}
           transition={{ duration: 0.15 }}
           onClick={(e) => e.target === overlayRef.current && onClose()}
-          className="fixed inset-0 z-50 flex items-start justify-center pt-[15vh] bg-black/50 backdrop-blur-[2px] p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-6"
         >
           <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: -8 }}
+            initial={{ opacity: 0, scale: 0.95, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: -8 }}
+            exit={{ opacity: 0, scale: 0.95, y: 10 }}
             transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}
             className={`
-              w-full ${widths[width]} rounded-[var(--gh-radius-lg)]
+              w-full ${widths[width]} rounded-2xl
               border border-[var(--gh-border-default)]
-              bg-[var(--gh-overlay)] shadow-[var(--gh-shadow-xl)]
+              bg-[var(--gh-overlay)] shadow-2xl
             `}
             role="dialog"
             aria-modal="true"
             aria-labelledby="modal-title"
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--gh-border-muted)]">
-              <h2 id="modal-title" className="text-sm font-semibold text-[var(--gh-fg-default)]">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-[var(--gh-border-muted)]">
+              <h2 id="modal-title" className="text-base font-semibold text-[var(--gh-fg-default)]">
                 {title}
               </h2>
               <button
                 onClick={onClose}
-                className="p-1 rounded-[var(--gh-radius-sm)] text-[var(--gh-fg-muted)]
+                className="p-1.5 rounded-lg text-[var(--gh-fg-muted)]
                   hover:text-[var(--gh-fg-default)] hover:bg-[var(--gh-canvas-subtle)]
                   transition-colors cursor-pointer"
                 aria-label="Close"
               >
-                <X size={16} />
+                <X size={18} />
               </button>
             </div>
             {/* Body */}
-            <div className="p-4">{children}</div>
+            <div className="p-5">{children}</div>
           </motion.div>
         </motion.div>
       )}

@@ -6,6 +6,8 @@ import {
   MiniMap,
   useNodesState,
   useEdgesState,
+  useReactFlow,
+  ReactFlowProvider,
   type Node,
   type Edge,
   type NodeProps,
@@ -16,11 +18,13 @@ import {
 import '@xyflow/react/dist/style.css';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  GitBranch, ListTodo, GitCommit, MoreHorizontal,
-  Pencil, Archive, RotateCcw, Trash2,
+  GitBranch, ListTodo, GitCommit, Plus, Search, Maximize2,
+  Pencil, Archive, RotateCcw, Trash2, AlertCircle,
 } from 'lucide-react';
 import { useBranches } from '@/hooks/useBranches';
 import { BranchDrawer } from '@/components/branches/BranchDrawer';
+import { CreateBranchModal } from '@/components/branches/CreateBranchModal';
+import { Button } from '@/components/ui/Button';
 import type { Branch } from '@/types/database';
 import toast from 'react-hot-toast';
 
@@ -113,22 +117,34 @@ function ContextMenu({ x, y, branch, onClose, onEdit, onArchive, onRestore, onDe
   );
 }
 
-/* ——— Commit dot node ——— */
-function CommitNode({ data }: NodeProps) {
+/* ——— Main Node (single circle representing main branch) ——— */
+function MainNode({ data }: NodeProps) {
   return (
-    <div className="relative flex items-center justify-center">
+    <motion.div
+      initial={{ scale: 0.8, opacity: 0 }}
+      animate={{ scale: 1, opacity: 1 }}
+      transition={{ type: 'spring', stiffness: 300, damping: 25 }}
+      className="group cursor-pointer"
+    >
       <Handle type="target" position={Position.Left} className="!bg-transparent !border-0 !w-0 !h-0" />
-      <div
-        className="w-4 h-4 rounded-full border-2 border-[var(--gh-canvas)] transition-all shadow-sm"
-        style={{ backgroundColor: (data.color as string) || 'var(--node-main)' }}
-      />
-      {(data.label as string) ? (
-        <span className="absolute -bottom-5 text-[10px] font-mono text-[var(--gh-fg-subtle)] whitespace-nowrap">
-          {data.label as string}
-        </span>
-      ) : null}
+      
+      <div className="relative flex flex-col items-center">
+        {/* Main node circle */}
+        <div
+          className="w-14 h-14 rounded-full flex items-center justify-center
+            border-4 border-[var(--gh-canvas)] shadow-lg
+            bg-[var(--node-main)] transition-transform group-hover:scale-105"
+        >
+          <GitBranch size={24} className="text-white" />
+        </div>
+        {/* Label */}
+        <div className="mt-2 px-3 py-1 rounded-full bg-[var(--node-main)] text-white text-xs font-bold shadow-md">
+          {data.label as string || 'main'}
+        </div>
+      </div>
+
       <Handle type="source" position={Position.Right} className="!bg-transparent !border-0 !w-0 !h-0" />
-    </div>
+    </motion.div>
   );
 }
 
@@ -138,19 +154,19 @@ function BranchNode({ data }: NodeProps) {
   const isArchived = data.status === 'archived';
 
   return (
-    <div className="group cursor-pointer">
+    <motion.div
+      initial={{ scale: 0.9, opacity: 0, y: 20 }}
+      animate={{ scale: 1, opacity: isArchived ? 0.7 : 1, y: 0 }}
+      transition={{ type: 'spring', stiffness: 350, damping: 25 }}
+      className="group cursor-pointer"
+    >
       <Handle type="target" position={Position.Left} className="!bg-transparent !border-0 !w-0 !h-0" />
 
-      <motion.div
-        layout
-        initial={{ opacity: 0, scale: 0.9 }}
-        animate={{ opacity: isArchived ? 0.7 : 1, scale: 1 }}
-        whileHover={{ scale: 1.02, y: -2 }}
-        transition={{ type: 'spring', stiffness: 400, damping: 25 }}
+      <div
         className={`rounded-xl border bg-[var(--gh-canvas)] shadow-md
-          hover:shadow-lg transition-shadow overflow-hidden
-          min-w-[210px] max-w-[250px]
-          ${isArchived ? 'border-[var(--gh-border-muted)] opacity-70' : 'border-[var(--gh-border-default)]'}`}
+          hover:shadow-lg transition-all hover:-translate-y-0.5 overflow-hidden
+          min-w-[200px] max-w-[240px]
+          ${isArchived ? 'border-[var(--gh-border-muted)]' : 'border-[var(--gh-border-default)]'}`}
       >
         {/* Colored top bar */}
         <div className="h-1.5" style={{ backgroundColor: nodeColor }} />
@@ -161,8 +177,6 @@ function BranchNode({ data }: NodeProps) {
             <span className="text-[13px] font-semibold text-[var(--gh-fg-default)] truncate flex-1">
               {data.label as string}
             </span>
-            {/* More menu indicator */}
-            <MoreHorizontal size={14} className="text-[var(--gh-fg-subtle)] opacity-0 group-hover:opacity-100 transition-opacity" />
           </div>
 
           <p className="text-[12px] text-[var(--gh-fg-muted)] line-clamp-2 leading-relaxed mb-2.5">
@@ -190,33 +204,16 @@ function BranchNode({ data }: NodeProps) {
             )}
           </div>
         </div>
-      </motion.div>
+      </div>
 
       <Handle type="source" position={Position.Right} className="!bg-transparent !border-0 !w-0 !h-0" />
-    </div>
-  );
-}
-
-/* ——— Main rail node ——— */
-function MainRailNode({ data }: NodeProps) {
-  return (
-    <div className="relative flex items-center justify-center">
-      <Handle type="target" position={Position.Left} className="!bg-transparent !border-0 !w-0 !h-0" />
-      <div className="w-5 h-5 rounded-full bg-[var(--node-main)] border-[3px] border-[var(--gh-canvas)] shadow-[0_0_0_2px_var(--node-main)]" />
-      {(data.label as string) ? (
-        <span className="absolute -bottom-6 text-[11px] font-bold text-[var(--gh-fg-default)] whitespace-nowrap">
-          {data.label as string}
-        </span>
-      ) : null}
-      <Handle type="source" position={Position.Right} className="!bg-transparent !border-0 !w-0 !h-0" />
-    </div>
+    </motion.div>
   );
 }
 
 const nodeTypes = {
+  main: MainNode,
   branch: BranchNode,
-  commit: CommitNode,
-  mainRail: MainRailNode,
 };
 
 /* Branch color palette — semantic by prefix */
@@ -231,120 +228,118 @@ function getBranchColor(name: string, status: string): string {
   return 'var(--node-feature)';
 }
 
-export function GraphView() {
-  const { branches, loading, updateBranch, deleteBranch } = useBranches();
+/* ——— Layout calculation: main as root, branches diverge ——— */
+function calculateLayout(branches: Branch[]): { nodes: Node[]; edges: Edge[] } {
+  const nodes: Node[] = [];
+  const edges: Edge[] = [];
+
+  const MAIN_X = 150;
+  const MAIN_Y = 300;
+  const BRANCH_SPACING_X = 300;
+  const BRANCH_SPACING_Y = 160;
+
+  // Always add main node as the root
+  nodes.push({
+    id: 'main',
+    type: 'main',
+    position: { x: MAIN_X, y: MAIN_Y },
+    data: { label: 'main' },
+    draggable: true,
+  });
+
+  if (branches.length === 0) {
+    // Just show main node when no branches exist
+    return { nodes, edges };
+  }
+
+  // Separate active and archived branches
+  const activeBranches = branches.filter(b => b.status === 'active');
+  const archivedBranches = branches.filter(b => b.status === 'archived');
+  const allBranches = [...activeBranches, ...archivedBranches];
+
+  // Position branches in a tree-like layout
+  allBranches.forEach((branch, index) => {
+    const color = getBranchColor(branch.name, branch.status);
+    
+    // Alternate branches above and below main
+    const isAbove = index % 2 === 0;
+    const row = Math.floor(index / 2);
+    
+    const x = MAIN_X + BRANCH_SPACING_X + (row * 80); // Stagger horizontally
+    const y = isAbove 
+      ? MAIN_Y - BRANCH_SPACING_Y - (row * 40)
+      : MAIN_Y + BRANCH_SPACING_Y + (row * 40);
+
+    nodes.push({
+      id: branch.id,
+      type: 'branch',
+      position: { x, y },
+      data: {
+        label: branch.name,
+        description: branch.description,
+        status: branch.status,
+        taskCount: branch.task_count || 0,
+        nodeColor: color,
+        branchId: branch.id,
+      },
+      draggable: true,
+    });
+
+    // Edge from main to branch (curved)
+    edges.push({
+      id: `edge-main-${branch.id}`,
+      source: 'main',
+      target: branch.id,
+      type: 'smoothstep',
+      style: { 
+        stroke: color, 
+        strokeWidth: 2,
+      },
+      animated: branch.status === 'active',
+    });
+  });
+
+  return { nodes, edges };
+}
+
+/* ——— Graph Inner Component (needs ReactFlowProvider) ——— */
+function GraphInner() {
+  const { branches, loading, updateBranch, deleteBranch, createBranch } = useBranches();
+  const { fitView } = useReactFlow();
+  
   const [selectedBranch, setSelectedBranch] = useState<Branch | null>(null);
   const [contextMenu, setContextMenu] = useState<{ x: number; y: number; branch: Branch } | null>(null);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [showSearch, setShowSearch] = useState(false);
 
-  const { initialNodes, initialEdges } = useMemo(() => {
-    const nodes: Node[] = [];
-    const edges: Edge[] = [];
-
-    const RAIL_Y = 300;
-    const RAIL_SPACING = 220;
-    const BRANCH_OFFSET_Y = 170;
-
-    const totalRailDots = Math.max(branches.length + 2, 5);
-
-    // Main label
-    nodes.push({
-      id: 'main-label',
-      type: 'mainRail',
-      position: { x: 60, y: RAIL_Y },
-      data: { label: 'main' },
-      draggable: false,
-    });
-
-    // Rail dots
-    for (let i = 0; i < totalRailDots; i++) {
-      const dotId = `rail-${i}`;
-      nodes.push({
-        id: dotId,
-        type: 'commit',
-        position: { x: 200 + i * RAIL_SPACING, y: RAIL_Y },
-        data: { color: 'var(--node-main)' },
-        draggable: false,
-      });
-
-      const prevId = i === 0 ? 'main-label' : `rail-${i - 1}`;
-      edges.push({
-        id: `rail-edge-${i}`,
-        source: prevId,
-        target: dotId,
-        type: 'smoothstep',
-        style: { stroke: 'var(--node-main)', strokeWidth: 3 },
-      });
-    }
-
-    // End node
-    const endX = 200 + totalRailDots * RAIL_SPACING;
-    nodes.push({
-      id: 'rail-end',
-      type: 'commit',
-      position: { x: endX, y: RAIL_Y },
-      data: { color: 'var(--node-main)' },
-      draggable: false,
-    });
-    edges.push({
-      id: 'rail-edge-end',
-      source: `rail-${totalRailDots - 1}`,
-      target: 'rail-end',
-      type: 'smoothstep',
-      style: { stroke: 'var(--node-main)', strokeWidth: 3 },
-    });
-
-    // Branch cards
-    const activeB = branches.filter((b) => b.status === 'active');
-    const archivedB = branches.filter((b) => b.status === 'archived');
-    const allBranches = [...activeB, ...archivedB];
-
-    allBranches.forEach((branch, i) => {
-      const railDotIndex = i + 1;
-      const railDotId = `rail-${railDotIndex}`;
-      const goUp = i % 2 === 0;
-      const branchY = goUp ? RAIL_Y - BRANCH_OFFSET_Y - 40 : RAIL_Y + BRANCH_OFFSET_Y + 40;
-      const branchX = 200 + railDotIndex * RAIL_SPACING - 50;
-      const color = getBranchColor(branch.name, branch.status);
-
-      nodes.push({
-        id: branch.id,
-        type: 'branch',
-        position: { x: branchX, y: branchY },
-        data: {
-          label: branch.name,
-          description: branch.description,
-          status: branch.status,
-          taskCount: branch.task_count || 0,
-          nodeColor: color,
-          branchId: branch.id,
-        },
-      });
-
-      edges.push({
-        id: `branch-${branch.id}`,
-        source: railDotId,
-        target: branch.id,
-        type: 'smoothstep',
-        style: { stroke: color, strokeWidth: 2 },
-        animated: branch.status === 'active',
-      });
-
-      const railNode = nodes.find((n) => n.id === railDotId);
-      if (railNode) {
-        railNode.data = { ...railNode.data, color };
-      }
-    });
-
-    return { initialNodes: nodes, initialEdges: edges };
+  // Calculate nodes and edges from branches
+  const { nodes: calculatedNodes, edges: calculatedEdges } = useMemo(() => {
+    return calculateLayout(branches);
   }, [branches]);
 
-  const [nodes, , onNodesChange] = useNodesState(initialNodes);
-  const [edges, , onEdgesChange] = useEdgesState(initialEdges);
+  const [nodes, setNodes, onNodesChange] = useNodesState(calculatedNodes);
+  const [edges, setEdges, onEdgesChange] = useEdgesState(calculatedEdges);
+
+  // Sync nodes/edges when branches change
+  useEffect(() => {
+    const { nodes: newNodes, edges: newEdges } = calculateLayout(branches);
+    setNodes(newNodes);
+    setEdges(newEdges);
+    
+    // Fit view after layout update
+    setTimeout(() => {
+      fitView({ padding: 0.3, duration: 300 });
+    }, 100);
+  }, [branches, setNodes, setEdges, fitView]);
 
   const handleNodeClick = useCallback((_: React.MouseEvent, node: Node) => {
     if (node.type === 'branch') {
       const branch = branches.find((b) => b.id === node.id);
       if (branch) setSelectedBranch(branch);
+    } else if (node.type === 'main') {
+      // Could show a main branch info panel or do nothing
+      toast('Main branch selected. Create new branches from here!', { icon: '🌳' });
     }
   }, [branches]);
 
@@ -360,35 +355,83 @@ export function GraphView() {
 
   const handleArchive = useCallback(async () => {
     if (!contextMenu) return;
-    await updateBranch(contextMenu.branch.id, { status: 'archived' });
-    toast.success(`Archived ${contextMenu.branch.name}`);
+    const { error } = await updateBranch(contextMenu.branch.id, { status: 'archived' });
+    if (error) {
+      toast.error(`Failed to archive: ${error}`);
+    } else {
+      toast.success(`Archived ${contextMenu.branch.name}`);
+    }
     setContextMenu(null);
   }, [contextMenu, updateBranch]);
 
   const handleRestore = useCallback(async () => {
     if (!contextMenu) return;
-    await updateBranch(contextMenu.branch.id, { status: 'active' });
-    toast.success(`Restored ${contextMenu.branch.name}`);
+    const { error } = await updateBranch(contextMenu.branch.id, { status: 'active' });
+    if (error) {
+      toast.error(`Failed to restore: ${error}`);
+    } else {
+      toast.success(`Restored ${contextMenu.branch.name}`);
+    }
     setContextMenu(null);
   }, [contextMenu, updateBranch]);
 
   const handleDelete = useCallback(async () => {
     if (!contextMenu) return;
-    const branchName = contextMenu.branch.name;
-    await deleteBranch(contextMenu.branch.id);
+    const branch = contextMenu.branch;
+    
+    // Check if branch has tasks
+    if (branch.task_count && branch.task_count > 0) {
+      toast.error(
+        <div className="flex flex-col gap-1">
+          <span className="font-semibold">Cannot delete branch</span>
+          <span className="text-xs">This branch has {branch.task_count} task(s). Delete or move them first.</span>
+        </div>,
+        { duration: 5000, icon: <AlertCircle size={18} className="text-red-500" /> }
+      );
+      setContextMenu(null);
+      return;
+    }
+
+    const { error } = await deleteBranch(branch.id);
+    if (error) {
+      toast.error(`Failed to delete: ${error}`);
+    } else {
+      toast.success(`Deleted ${branch.name}`);
+    }
     setContextMenu(null);
-    toast((t) => (
-      <div className="flex items-center gap-3">
-        <span>Deleted <strong>{branchName}</strong></span>
-        <button
-          onClick={() => toast.dismiss(t.id)}
-          className="text-xs text-zinc-400 hover:text-white px-2 py-1 rounded bg-zinc-700"
-        >
-          Dismiss
-        </button>
-      </div>
-    ), { duration: 5000 });
   }, [contextMenu, deleteBranch]);
+
+  const handleCreateBranch = async (name: string, description: string) => {
+    const { data, error } = await createBranch(name, description);
+    if (error) {
+      toast.error(`Failed to create branch: ${error}`);
+      throw new Error(error);
+    }
+    if (data) {
+      toast.success(`Created branch: ${name}`);
+    }
+  };
+
+  const handleFitView = useCallback(() => {
+    fitView({ padding: 0.3, duration: 300 });
+  }, [fitView]);
+
+  // Filter nodes by search
+  const filteredNodes = useMemo(() => {
+    if (!searchQuery.trim()) return nodes;
+    const query = searchQuery.toLowerCase();
+    return nodes.filter(node => {
+      if (node.type === 'main') return true; // Always show main
+      const label = (node.data.label as string || '').toLowerCase();
+      const desc = (node.data.description as string || '').toLowerCase();
+      return label.includes(query) || desc.includes(query);
+    });
+  }, [nodes, searchQuery]);
+
+  const filteredEdges = useMemo(() => {
+    const nodeIds = new Set(filteredNodes.map(n => n.id));
+    return edges.filter(e => nodeIds.has(e.source) && nodeIds.has(e.target));
+  }, [edges, filteredNodes]);
 
   if (loading) {
     return (
@@ -403,11 +446,78 @@ export function GraphView() {
 
   return (
     <div className="h-full relative">
-      {/* Floating title card */}
+      {/* Workstation Controls — top-left inside graph */}
       <motion.div
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="absolute top-5 left-5 z-10"
+        className="absolute top-4 left-4 z-10 flex items-center gap-2"
+      >
+        {/* New Branch button */}
+        <Button
+          onClick={() => setShowCreateModal(true)}
+          variant="secondary"
+          size="sm"
+          className="gap-1.5 shadow-md bg-[var(--gh-canvas)] border-[var(--gh-border-default)]"
+        >
+          <Plus size={14} />
+          New branch
+        </Button>
+
+        {/* Search toggle */}
+        <div className="relative">
+          <Button
+            onClick={() => setShowSearch(!showSearch)}
+            variant="ghost"
+            size="sm"
+            className={`shadow-md bg-[var(--gh-canvas)] border border-[var(--gh-border-default)]
+              ${showSearch ? 'bg-[var(--gh-canvas-subtle)]' : ''}`}
+          >
+            <Search size={14} />
+          </Button>
+          
+          <AnimatePresence>
+            {showSearch && (
+              <motion.div
+                initial={{ opacity: 0, width: 0, x: -10 }}
+                animate={{ opacity: 1, width: 200, x: 0 }}
+                exit={{ opacity: 0, width: 0, x: -10 }}
+                transition={{ duration: 0.2 }}
+                className="absolute left-10 top-0"
+              >
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search branches..."
+                  autoFocus
+                  className="h-8 w-full px-3 rounded-lg text-sm
+                    border border-[var(--gh-border-default)] bg-[var(--gh-canvas)]
+                    text-[var(--gh-fg-default)] placeholder:text-[var(--gh-fg-subtle)]
+                    focus:outline-none focus:ring-2 focus:ring-[var(--gh-accent)] shadow-md"
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        {/* Fit view button */}
+        <Button
+          onClick={handleFitView}
+          variant="ghost"
+          size="sm"
+          className="shadow-md bg-[var(--gh-canvas)] border border-[var(--gh-border-default)]"
+          title="Fit view"
+        >
+          <Maximize2 size={14} />
+        </Button>
+      </motion.div>
+
+      {/* Info card — top-left below controls */}
+      <motion.div
+        initial={{ opacity: 0, y: -10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.1 }}
+        className="absolute top-16 left-4 z-10"
       >
         <div className="flex items-center gap-3 bg-[var(--gh-canvas)] border border-[var(--gh-border-default)]
           rounded-xl px-4 py-3 shadow-lg">
@@ -417,7 +527,7 @@ export function GraphView() {
           <div>
             <h1 className="text-sm font-semibold text-[var(--gh-fg-default)]">Branch Graph</h1>
             <p className="text-xs text-[var(--gh-fg-muted)]">
-              {branches.length} branches · Right-click for options
+              {branches.length} branch{branches.length !== 1 ? 'es' : ''} · Click to edit · Right-click for options
             </p>
           </div>
         </div>
@@ -427,8 +537,8 @@ export function GraphView() {
       <motion.div
         initial={{ opacity: 0, y: -10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.05 }}
-        className="absolute top-5 right-5 z-10"
+        transition={{ delay: 0.15 }}
+        className="absolute top-4 right-4 z-10"
       >
         <div className="flex items-center gap-4 bg-[var(--gh-canvas)] border border-[var(--gh-border-default)]
           rounded-xl px-4 py-2.5 shadow-lg text-[11px]">
@@ -448,8 +558,8 @@ export function GraphView() {
       </motion.div>
 
       <ReactFlow
-        nodes={nodes}
-        edges={edges}
+        nodes={filteredNodes}
+        edges={filteredEdges}
         onNodesChange={onNodesChange}
         onEdgesChange={onEdgesChange}
         onNodeClick={handleNodeClick}
@@ -463,14 +573,15 @@ export function GraphView() {
         maxZoom={2}
       >
         <Background color="var(--gh-border-muted)" gap={28} size={1} />
-        <Controls showInteractive={false} position="bottom-left" />
+        <Controls showInteractive={false} position="bottom-left" className="!bottom-4 !left-4" />
         <MiniMap
           nodeColor={(node) => {
-            if (node.type === 'branch') return (node.data.nodeColor as string) || 'var(--node-feature)';
-            return (node.data.color as string) || 'var(--node-main)';
+            if (node.type === 'main') return 'var(--node-main)';
+            return (node.data.nodeColor as string) || 'var(--node-feature)';
           }}
           maskColor="rgba(0,0,0,0.08)"
           position="bottom-right"
+          className="!bottom-4 !right-4"
         />
       </ReactFlow>
 
@@ -498,6 +609,23 @@ export function GraphView() {
         branch={selectedBranch}
         onClose={() => setSelectedBranch(null)}
       />
+
+      {/* Create Branch Modal */}
+      <CreateBranchModal
+        isOpen={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        onSubmit={handleCreateBranch}
+        existingBranches={branches}
+      />
     </div>
+  );
+}
+
+/* ——— Main export wrapped in ReactFlowProvider ——— */
+export function GraphView() {
+  return (
+    <ReactFlowProvider>
+      <GraphInner />
+    </ReactFlowProvider>
   );
 }
