@@ -14,9 +14,10 @@ import { Input, Textarea } from '@/components/ui/Input';
 import { Panel, SectionTitle, Divider } from '@/components/ui/Panel';
 import { Tabs, TabList, TabTrigger, TabContent } from '@/components/ui/Tabs';
 import { TaskRow, TaskRowSkeletonList } from '@/components/ui/TaskRow';
+import { TaskDetailsDrawer } from '@/components/tasks/TaskDetailsDrawer';
 import { SearchInput } from '@/components/ui/FilterBar';
 import { useTasks } from '@/hooks/useTasks';
-import type { Branch, TaskStatus } from '@/types/database';
+import type { Branch, Task, TaskStatus } from '@/types/database';
 
 interface BranchDrawerProps {
   branch: Branch | null;
@@ -69,6 +70,7 @@ function BranchDrawerContent({ branch, onClose }: { branch: Branch; onClose: () 
   const [creating, setCreating] = useState(false);
   const [showActionsMenu, setShowActionsMenu] = useState(false);
   const [taskSearch, setTaskSearch] = useState('');
+  const [selectedTask, setSelectedTask] = useState<Task | null>(null);
 
   const branchColor = getBranchColor(branch.name, branch.status);
   const branchType = getBranchType(branch.name);
@@ -86,11 +88,15 @@ function BranchDrawerContent({ branch, onClose }: { branch: Branch; onClose: () 
     { id: '2', name: 'Sarah Kim', initials: 'SK', color: '#8b5cf6' },
   ];
 
-  const statusFlow: TaskStatus[] = ['todo', 'in_progress', 'done'];
+  // Status flow for cycling is handled inside TaskRow
 
-  const cycleStatus = async (taskId: string, current: TaskStatus) => {
-    const next = statusFlow[(statusFlow.indexOf(current) + 1) % statusFlow.length];
-    await updateTaskStatus(taskId, next);
+  const handleStatusChange = async (taskId: string, status: TaskStatus) => {
+    await updateTaskStatus(taskId, status);
+    // Update selected task if it's the one being changed
+    if (selectedTask?.id === taskId) {
+      setSelectedTask({ ...selectedTask, status });
+    }
+    if (status === 'done') toast.success('Task completed! 🎉');
   };
 
   const handleCreateTask = async () => {
@@ -109,7 +115,14 @@ function BranchDrawerContent({ branch, onClose }: { branch: Branch; onClose: () 
 
   const handleDeleteTask = async (taskId: string) => {
     await deleteTask(taskId);
+    if (selectedTask?.id === taskId) {
+      setSelectedTask(null);
+    }
     toast.success('Task deleted');
+  };
+
+  const handleTaskClick = (task: Task) => {
+    setSelectedTask(task);
   };
 
   const counts = {
@@ -432,13 +445,25 @@ function BranchDrawerContent({ branch, onClose }: { branch: Branch; onClose: () 
                     <TaskRow
                       key={task.id}
                       task={task}
-                      onStatusChange={(id) => cycleStatus(id, task.status)}
+                      isSelected={selectedTask?.id === task.id}
+                      onClick={handleTaskClick}
+                      onStatusChange={handleStatusChange}
                       onDelete={handleDeleteTask}
                     />
                   ))}
                 </AnimatePresence>
               </div>
             )}
+
+            {/* Task Details Drawer */}
+            <TaskDetailsDrawer
+              task={selectedTask}
+              branchName={branch.name}
+              isOpen={!!selectedTask}
+              onClose={() => setSelectedTask(null)}
+              onStatusChange={handleStatusChange}
+              onDelete={handleDeleteTask}
+            />
           </TabContent>
 
           {/* ——— Activity Tab ——— */}

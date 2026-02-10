@@ -1,4 +1,5 @@
 
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
@@ -7,14 +8,15 @@ import {
 } from 'recharts';
 import {
   GitBranch, ListTodo, CheckCircle2, TrendingUp,
-  ArrowRight, Loader2, Circle, Activity,
+  ArrowRight, Circle, Activity,
 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { useBranches } from '@/hooks/useBranches';
 import { useTasks } from '@/hooks/useTasks';
 import { Badge } from '@/components/ui/Badge';
 import { SkeletonList } from '@/components/ui/Skeleton';
-import type { Task } from '@/types/database';
+import { TaskDetailsDrawer } from '@/components/tasks/TaskDetailsDrawer';
+import type { Task, TaskStatus } from '@/types/database';
 
 /* Collect all tasks across demo branches */
 function useAllTasks(branchIds: string[]) {
@@ -32,7 +34,22 @@ function useAllTasks(branchIds: string[]) {
       if (r.loading) loading = true;
     }
   });
-  return { allTasks, loading };
+  
+  const updateStatus = async (taskId: string, status: TaskStatus) => {
+    for (const r of results) {
+      const found = r.tasks.find((t) => t.id === taskId);
+      if (found) { await r.updateTaskStatus(taskId, status); return; }
+    }
+  };
+
+  const remove = async (taskId: string) => {
+    for (const r of results) {
+      const found = r.tasks.find((t) => t.id === taskId);
+      if (found) { await r.deleteTask(taskId); return; }
+    }
+  };
+
+  return { allTasks, loading, updateStatus, remove };
 }
 
 const containerAnim = {
@@ -49,7 +66,12 @@ const CHART_COLORS = ['var(--node-archived)', 'var(--node-dev)', 'var(--gh-succe
 export function Dashboard() {
   const { branches, loading: branchLoading } = useBranches();
   const branchIds = branches.map((b) => b.id);
-  const { allTasks, loading: tasksLoading } = useAllTasks(branchIds);
+  const { allTasks, loading: tasksLoading, updateStatus, remove } = useAllTasks(branchIds);
+  const [selectedTask, setSelectedTask] = useState<Task | null>(null);
+
+  // Build branch name map
+  const branchMap: Record<string, string> = {};
+  branches.forEach((b) => { branchMap[b.id] = b.name; });
 
   const activeBranches = branches.filter((b) => b.status === 'active');
   const todoCnt = allTasks.filter((t) => t.status === 'todo').length;
@@ -58,6 +80,20 @@ export function Dashboard() {
   const completionRate = allTasks.length > 0
     ? Math.round((doneCnt / allTasks.length) * 100)
     : 0;
+
+  const handleStatusChange = async (taskId: string, status: TaskStatus) => {
+    await updateStatus(taskId, status);
+    if (selectedTask?.id === taskId) {
+      setSelectedTask({ ...selectedTask, status });
+    }
+  };
+
+  const handleDelete = async (taskId: string) => {
+    await remove(taskId);
+    if (selectedTask?.id === taskId) {
+      setSelectedTask(null);
+    }
+  };
 
   const pieData = [
     { name: 'Todo', value: todoCnt },
@@ -243,9 +279,16 @@ export function Dashboard() {
           ) : (
             <ul className="divide-y divide-[var(--gh-border-muted)]">
               {recentActivity.map((task) => (
-                <li key={task.id} className="flex items-start gap-3 px-5 py-3">
+                <li
+                  key={task.id}
+                  onClick={() => setSelectedTask(task)}
+                  className="flex items-start gap-3 px-5 py-3 cursor-pointer
+                    hover:bg-[var(--gh-canvas-subtle)] transition-colors"
+                >
                   {task.status === 'done' && <CheckCircle2 size={16} className="mt-0.5 text-[var(--gh-success)] shrink-0" />}
-                  {task.status === 'in_progress' && <Loader2 size={16} className="mt-0.5 text-[var(--gh-warning)] shrink-0 animate-spin" />}
+                  {task.status === 'in_progress' && (
+                    <span className="mt-1 h-3.5 w-3.5 rounded-full bg-[var(--gh-warning)] shrink-0 animate-pulse" />
+                  )}
                   {task.status === 'todo' && <Circle size={16} className="mt-0.5 text-[var(--gh-fg-subtle)] shrink-0" />}
                   <div className="min-w-0 flex-1">
                     <p className="text-sm text-[var(--gh-fg-default)] truncate">{task.title}</p>
@@ -259,6 +302,16 @@ export function Dashboard() {
           )}
         </div>
       </motion.div>
+
+      {/* Task details drawer */}
+      <TaskDetailsDrawer
+        task={selectedTask}
+        isOpen={!!selectedTask}
+        branchName={selectedTask?.branch_id ? branchMap[selectedTask.branch_id] : undefined}
+        onClose={() => setSelectedTask(null)}
+        onStatusChange={handleStatusChange}
+        onDelete={handleDelete}
+      />
     </motion.div>
   );
 }

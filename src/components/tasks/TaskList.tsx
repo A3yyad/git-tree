@@ -4,22 +4,25 @@ import { Plus, ListTodo } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/Button';
 import { CreateTaskModal } from './CreateTaskModal';
+import { TaskDetailsDrawer } from './TaskDetailsDrawer';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { SegmentedFilter } from '@/components/ui/FilterBar';
 import { TaskRow, TaskRowSkeletonList } from '@/components/ui/TaskRow';
 import { useTasks } from '@/hooks/useTasks';
-import type { TaskStatus } from '@/types/database';
+import type { Task, TaskStatus } from '@/types/database';
 
 interface TaskListProps {
   branchId: string;
+  branchName?: string;
 }
 
-const statusFlow: TaskStatus[] = ['todo', 'in_progress', 'done'];
+// Status flow for cycling is handled inside TaskRow
 
-export function TaskList({ branchId }: TaskListProps) {
+export function TaskList({ branchId, branchName }: TaskListProps) {
   const { tasks, loading, createTask, updateTaskStatus, deleteTask } = useTasks(branchId);
   const [showCreate, setShowCreate] = useState(false);
   const [statusFilter, setStatusFilter] = useState<'all' | TaskStatus>('all');
+  const [selectedTask, setSelectedTask] = useState<Task | null>(null);
 
   const filtered = tasks.filter((t) =>
     statusFilter === 'all' ? true : t.status === statusFilter
@@ -45,17 +48,25 @@ export function TaskList({ branchId }: TaskListProps) {
     toast.success('Task created');
   };
 
-  const handleStatusChange = async (taskId: string) => {
-    const task = tasks.find((t) => t.id === taskId);
-    if (!task) return;
-    const next = statusFlow[(statusFlow.indexOf(task.status) + 1) % statusFlow.length];
-    await updateTaskStatus(taskId, next);
-    if (next === 'done') toast.success('Task completed! 🎉');
+  const handleStatusChange = async (taskId: string, status: TaskStatus) => {
+    await updateTaskStatus(taskId, status);
+    // Update selected task if it's the one being changed
+    if (selectedTask?.id === taskId) {
+      setSelectedTask({ ...selectedTask, status });
+    }
+    if (status === 'done') toast.success('Task completed! 🎉');
   };
 
   const handleDelete = async (taskId: string) => {
     await deleteTask(taskId);
+    if (selectedTask?.id === taskId) {
+      setSelectedTask(null);
+    }
     toast.success('Task deleted');
+  };
+
+  const handleTaskClick = (task: Task) => {
+    setSelectedTask(task);
   };
 
   if (loading) {
@@ -97,6 +108,8 @@ export function TaskList({ branchId }: TaskListProps) {
               <TaskRow
                 key={task.id}
                 task={task}
+                isSelected={selectedTask?.id === task.id}
+                onClick={handleTaskClick}
                 onStatusChange={handleStatusChange}
                 onDelete={handleDelete}
               />
@@ -104,6 +117,16 @@ export function TaskList({ branchId }: TaskListProps) {
           </AnimatePresence>
         </div>
       )}
+
+      {/* Task Details Drawer */}
+      <TaskDetailsDrawer
+        task={selectedTask}
+        branchName={branchName}
+        isOpen={!!selectedTask}
+        onClose={() => setSelectedTask(null)}
+        onStatusChange={handleStatusChange}
+        onDelete={handleDelete}
+      />
 
       <CreateTaskModal
         isOpen={showCreate}

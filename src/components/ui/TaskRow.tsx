@@ -34,7 +34,7 @@ const priorityConfig: Record<'low' | 'medium' | 'high', { label: string; classNa
 /* ——— Compact StatusPill (GitHub-style) ——— */
 interface StatusPillProps {
   status: TaskStatus;
-  onClick?: () => void;
+  onClick?: (e: React.MouseEvent) => void;
 }
 
 export function StatusPill({ status, onClick }: StatusPillProps) {
@@ -43,7 +43,10 @@ export function StatusPill({ status, onClick }: StatusPillProps) {
   return (
     <button
       type="button"
-      onClick={onClick}
+      onClick={(e) => {
+        e.stopPropagation();
+        onClick?.(e);
+      }}
       disabled={!onClick}
       className={`
         inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full
@@ -90,18 +93,26 @@ interface TaskRowProps {
   branchName?: string;
   onStatusChange?: (taskId: string, status: TaskStatus) => void;
   onDelete?: (taskId: string) => void;
+  onClick?: (task: Task) => void;
   showBranch?: boolean;
+  isSelected?: boolean;
 }
 
 const statusFlow: TaskStatus[] = ['todo', 'in_progress', 'done'];
 
-export function TaskRow({ task, branchName, onStatusChange, onDelete, showBranch = false }: TaskRowProps) {
+export function TaskRow({ task, branchName, onStatusChange, onDelete, onClick, showBranch = false, isSelected = false }: TaskRowProps) {
   const config = statusConfig[task.status];
 
-  const cycleStatus = () => {
+  const cycleStatus = (e: React.MouseEvent) => {
+    e.stopPropagation();
     if (!onStatusChange) return;
     const next = statusFlow[(statusFlow.indexOf(task.status) + 1) % statusFlow.length];
     onStatusChange(task.id, next);
+  };
+
+  const handleDelete = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onDelete?.(task.id);
   };
 
   return (
@@ -111,12 +122,17 @@ export function TaskRow({ task, branchName, onStatusChange, onDelete, showBranch
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, x: -20, transition: { duration: 0.15 } }}
       transition={{ duration: 0.2, ease: 'easeOut' }}
+      onClick={() => onClick?.(task)}
       className={`
         group relative flex items-start gap-3
-        rounded-xl border border-[var(--gh-border-muted)]
-        bg-[var(--gh-canvas)] hover:border-[var(--gh-border-default)]
+        rounded-xl border
+        ${isSelected 
+          ? 'border-[var(--gh-accent)] bg-[var(--gh-accent-subtle)] shadow-sm' 
+          : 'border-[var(--gh-border-muted)] bg-[var(--gh-canvas)] hover:border-[var(--gh-border-default)]'
+        }
         hover:shadow-[0_2px_8px_rgba(0,0,0,0.04)] dark:hover:shadow-[0_2px_8px_rgba(0,0,0,0.2)]
-        px-4 py-3.5 transition-all cursor-default
+        px-4 py-3.5 transition-all
+        ${onClick ? 'cursor-pointer' : 'cursor-default'}
         ${task.status === 'done' ? 'opacity-60' : ''}
       `}
     >
@@ -160,7 +176,7 @@ export function TaskRow({ task, branchName, onStatusChange, onDelete, showBranch
 
         {/* Meta row */}
         <div className="flex items-center gap-2 mt-2.5 flex-wrap">
-          <StatusPill status={task.status} onClick={onStatusChange ? cycleStatus : undefined} />
+          <StatusPill status={task.status} onClick={onStatusChange ? (e) => cycleStatus(e) : undefined} />
           
           {task.priority && task.priority !== 'low' && (
             <PriorityPill priority={task.priority} />
@@ -185,7 +201,7 @@ export function TaskRow({ task, branchName, onStatusChange, onDelete, showBranch
       {/* Delete button */}
       {onDelete && (
         <button
-          onClick={() => onDelete(task.id)}
+          onClick={handleDelete}
           className="
             shrink-0 p-2 rounded-lg text-[var(--gh-fg-subtle)]
             hover:text-[var(--gh-danger)] hover:bg-[var(--gh-danger-subtle)]

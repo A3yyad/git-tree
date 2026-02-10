@@ -4,6 +4,7 @@ import { ListTodo } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { FilterBar } from '@/components/ui/FilterBar';
 import { TaskRow, TaskRowSkeletonList } from '@/components/ui/TaskRow';
+import { TaskDetailsDrawer } from '@/components/tasks/TaskDetailsDrawer';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useBranches } from '@/hooks/useBranches';
 import { useTasks } from '@/hooks/useTasks';
@@ -47,7 +48,7 @@ function useAllTasks(branchIds: string[]) {
 type StatusFilterType = 'all' | TaskStatus;
 type SortType = 'updated' | 'priority' | 'status';
 
-const statusFlow: TaskStatus[] = ['todo', 'in_progress', 'done'];
+// Status flow for cycling is handled inside TaskRow
 
 export function TasksPage() {
   const { branches, loading: bLoading } = useBranches();
@@ -57,6 +58,7 @@ export function TasksPage() {
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilterType>('all');
   const [sortBy, setSortBy] = useState<SortType>('updated');
+  const [selectedTask, setSelectedTask] = useState<Task | null>(null);
 
   // Build branch name map
   const branchMap = useMemo(() => {
@@ -97,16 +99,27 @@ export function TasksPage() {
   }, [allTasks, statusFilter, search, sortBy]);
 
   // Status change handler
-  const cycleStatus = async (taskId: string, current: TaskStatus) => {
-    const next = statusFlow[(statusFlow.indexOf(current) + 1) % statusFlow.length];
-    await updateStatus(taskId, next);
-    if (next === 'done') toast.success('Task completed! 🎉');
+  const handleStatusChange = async (taskId: string, status: TaskStatus) => {
+    await updateStatus(taskId, status);
+    // Update selected task if it's the one being changed
+    if (selectedTask?.id === taskId) {
+      setSelectedTask({ ...selectedTask, status });
+    }
+    if (status === 'done') toast.success('Task completed! 🎉');
   };
 
   // Delete handler
   const handleDelete = async (taskId: string) => {
     await remove(taskId);
+    if (selectedTask?.id === taskId) {
+      setSelectedTask(null);
+    }
     toast.success('Task deleted');
+  };
+
+  // Click handler for opening details
+  const handleTaskClick = (task: Task) => {
+    setSelectedTask(task);
   };
 
   // Filter options for FilterBar
@@ -189,13 +202,25 @@ export function TasksPage() {
                 task={task}
                 branchName={branchMap[task.branch_id]}
                 showBranch
-                onStatusChange={(id) => cycleStatus(id, task.status)}
+                isSelected={selectedTask?.id === task.id}
+                onClick={handleTaskClick}
+                onStatusChange={handleStatusChange}
                 onDelete={handleDelete}
               />
             ))}
           </AnimatePresence>
         </div>
       )}
+
+      {/* Task Details Drawer */}
+      <TaskDetailsDrawer
+        task={selectedTask}
+        branchName={selectedTask ? branchMap[selectedTask.branch_id] : undefined}
+        isOpen={!!selectedTask}
+        onClose={() => setSelectedTask(null)}
+        onStatusChange={handleStatusChange}
+        onDelete={handleDelete}
+      />
     </div>
   );
 }
