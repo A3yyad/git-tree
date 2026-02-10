@@ -4,13 +4,14 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   BarChart, Bar, PieChart, Pie, Cell, ResponsiveContainer,
-  XAxis, YAxis, Tooltip,
+  XAxis, YAxis, Tooltip, AreaChart, Area,
 } from 'recharts';
 import {
   GitBranch, ListTodo, CheckCircle2, TrendingUp,
-  ArrowRight, Circle, Activity,
+  ArrowRight, Circle, Activity, Plus, Zap, Clock, Target,
+  Flame, Calendar, ArrowUpRight,
 } from 'lucide-react';
-import { formatDistanceToNow } from 'date-fns';
+import { formatDistanceToNow, format, subDays } from 'date-fns';
 import { useBranches } from '@/hooks/useBranches';
 import { useTasks } from '@/hooks/useTasks';
 import { Badge } from '@/components/ui/Badge';
@@ -111,6 +112,18 @@ export function Dashboard() {
     .sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime())
     .slice(0, 6);
 
+  /* Generate sparkline data for last 7 days (mock trending data) */
+  const sparklineData = Array.from({ length: 7 }, (_, i) => ({
+    day: format(subDays(new Date(), 6 - i), 'EEE'),
+    tasks: Math.floor(Math.random() * 5) + doneCnt / 7,
+  }));
+
+  /* Tasks due soon */
+  const tasksDueSoon = allTasks
+    .filter((t) => t.due_date && new Date(t.due_date) > new Date() && t.status !== 'done')
+    .sort((a, b) => new Date(a.due_date!).getTime() - new Date(b.due_date!).getTime())
+    .slice(0, 3);
+
   if (branchLoading || tasksLoading) {
     return (
       <div className="container-main py-6">
@@ -122,38 +135,76 @@ export function Dashboard() {
 
   return (
     <motion.div variants={containerAnim} initial="hidden" animate="show" className="container-main py-6 space-y-6">
-      {/* Page heading */}
-      <motion.div variants={itemAnim}>
-        <h1 className="text-xl font-semibold text-[var(--gh-fg-default)]">Dashboard</h1>
-        <p className="text-sm text-[var(--gh-fg-muted)] mt-1">
-          Overview of your branches and task progress
-        </p>
+      {/* Welcome Header with Quick Actions */}
+      <motion.div variants={itemAnim} className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-[var(--gh-fg-default)] flex items-center gap-2">
+            Good {new Date().getHours() < 12 ? 'morning' : new Date().getHours() < 18 ? 'afternoon' : 'evening'}
+            <span className="text-2xl">👋</span>
+          </h1>
+          <p className="text-sm text-[var(--gh-fg-muted)] mt-1">
+            Here's what's happening with your branches today
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <Link
+            to="/branches"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium
+              bg-[var(--node-feature)] text-white hover:brightness-110 transition-all
+              shadow-[0_2px_8px_rgba(59,130,246,0.25)]"
+          >
+            <Plus size={16} />
+            New Branch
+          </Link>
+          <Link
+            to="/tasks"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium
+              border border-[var(--gh-border-default)] text-[var(--gh-fg-default)]
+              hover:bg-[var(--gh-canvas-subtle)] transition-colors"
+          >
+            <ListTodo size={16} />
+            View Tasks
+          </Link>
+        </div>
       </motion.div>
 
-      {/* Stat cards */}
+      {/* Stat cards with enhanced design */}
       <motion.div variants={itemAnim} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
-          { label: 'Active Branches', value: activeBranches.length, icon: GitBranch, color: 'var(--node-feature)' },
-          { label: 'Total Tasks', value: allTasks.length, icon: ListTodo, color: 'var(--node-dev)' },
-          { label: 'Completed', value: doneCnt, icon: CheckCircle2, color: 'var(--gh-success)' },
-          { label: 'Completion Rate', value: `${completionRate}%`, icon: TrendingUp, color: completionRate >= 70 ? 'var(--gh-success)' : 'var(--node-dev)' },
-        ].map(({ label, value, icon: Icon, color }) => (
-          <div
+          { label: 'Active Branches', value: activeBranches.length, icon: GitBranch, color: 'var(--gh-success)', trend: '+2 this week' },
+          { label: 'Total Tasks', value: allTasks.length, icon: ListTodo, color: 'var(--node-dev)', trend: `${inProgressCnt} in progress` },
+          { label: 'Completed', value: doneCnt, icon: CheckCircle2, color: 'var(--node-feature)', trend: 'Great progress!' },
+          { label: 'Completion Rate', value: `${completionRate}%`, icon: TrendingUp, color: completionRate >= 70 ? 'var(--gh-success)' : 'var(--node-dev)', trend: completionRate >= 70 ? 'On track' : 'Keep going' },
+        ].map(({ label, value, icon: Icon, color, trend }) => (
+          <motion.div
             key={label}
-            className="rounded-xl border border-[var(--gh-border-default)]
-              bg-[var(--gh-canvas)] p-5 flex items-center gap-4 transition-shadow hover:shadow-md"
+            whileHover={{ y: -2, boxShadow: 'var(--gh-shadow-lg)' }}
+            className="relative overflow-hidden rounded-xl border border-[var(--gh-border-default)]
+              bg-[var(--gh-canvas)] p-5 transition-all"
           >
+            {/* Background gradient accent */}
             <div
-              className="flex h-12 w-12 items-center justify-center rounded-xl"
-              style={{ backgroundColor: `color-mix(in srgb, ${color} 12%, transparent)` }}
-            >
-              <Icon size={22} style={{ color }} />
+              className="absolute top-0 right-0 w-24 h-24 opacity-10 blur-2xl rounded-full -mr-8 -mt-8"
+              style={{ backgroundColor: color }}
+            />
+
+            <div className="relative flex items-start justify-between">
+              <div>
+                <p className="text-xs font-medium text-[var(--gh-fg-muted)] uppercase tracking-wider">{label}</p>
+                <p className="text-3xl font-bold text-[var(--gh-fg-default)] mt-2 leading-none">{value}</p>
+                <p className="text-[11px] text-[var(--gh-fg-subtle)] mt-2 flex items-center gap-1">
+                  <Zap size={10} style={{ color }} />
+                  {trend}
+                </p>
+              </div>
+              <div
+                className="flex h-10 w-10 items-center justify-center rounded-lg"
+                style={{ backgroundColor: `color-mix(in srgb, ${color} 15%, transparent)` }}
+              >
+                <Icon size={20} style={{ color }} />
+              </div>
             </div>
-            <div>
-              <p className="text-2xl font-bold text-[var(--gh-fg-default)] leading-none">{value}</p>
-              <p className="text-xs text-[var(--gh-fg-muted)] mt-1.5">{label}</p>
-            </div>
-          </div>
+          </motion.div>
         ))}
       </motion.div>
 
@@ -220,6 +271,82 @@ export function Dashboard() {
                 <Bar dataKey="tasks" fill="var(--node-feature)" radius={[6, 6, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
+          )}
+        </div>
+      </motion.div>
+
+      {/* Productivity & Due Soon row */}
+      <motion.div variants={itemAnim} className="grid gap-4 lg:grid-cols-3">
+        {/* Weekly Activity Chart */}
+        <div className="lg:col-span-2 rounded-xl border border-[var(--gh-border-default)] bg-[var(--gh-canvas)] p-5">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-sm font-semibold text-[var(--gh-fg-default)]">Weekly Productivity</h3>
+            <div className="flex items-center gap-1 text-xs text-[var(--gh-fg-muted)]">
+              <Flame size={12} className="text-[var(--node-fix)]" />
+              <span>{doneCnt} tasks completed</span>
+            </div>
+          </div>
+          <ResponsiveContainer width="100%" height={120}>
+            <AreaChart data={sparklineData}>
+              <defs>
+                <linearGradient id="colorTasks" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="var(--node-feature)" stopOpacity={0.3} />
+                  <stop offset="95%" stopColor="var(--node-feature)" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <XAxis dataKey="day" tick={{ fontSize: 10, fill: 'var(--gh-fg-subtle)' }} axisLine={false} tickLine={false} />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: 'var(--gh-overlay)',
+                  border: '1px solid var(--gh-border-default)',
+                  borderRadius: '8px',
+                  fontSize: '12px',
+                  color: 'var(--gh-fg-default)',
+                  boxShadow: 'var(--gh-shadow-lg)',
+                }}
+              />
+              <Area
+                type="monotone"
+                dataKey="tasks"
+                stroke="var(--node-feature)"
+                strokeWidth={2}
+                fill="url(#colorTasks)"
+              />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+
+        {/* Tasks Due Soon */}
+        <div className="rounded-xl border border-[var(--gh-border-default)] bg-[var(--gh-canvas)] overflow-hidden">
+          <div className="flex items-center gap-2 px-5 py-4 border-b border-[var(--gh-border-muted)]">
+            <Calendar size={14} className="text-[var(--node-dev)]" />
+            <h3 className="text-sm font-semibold text-[var(--gh-fg-default)]">Due Soon</h3>
+          </div>
+          {tasksDueSoon.length === 0 ? (
+            <div className="p-6 text-center">
+              <Target size={24} className="mx-auto text-[var(--gh-fg-subtle)] mb-2" />
+              <p className="text-sm text-[var(--gh-fg-muted)]">No upcoming deadlines</p>
+            </div>
+          ) : (
+            <ul className="divide-y divide-[var(--gh-border-muted)]">
+              {tasksDueSoon.map((task) => (
+                <li
+                  key={task.id}
+                  onClick={() => setSelectedTask(task)}
+                  className="flex items-center gap-3 px-5 py-3 cursor-pointer
+                    hover:bg-[var(--gh-canvas-subtle)] transition-colors"
+                >
+                  <Clock size={14} className="text-[var(--node-dev)] shrink-0" />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm text-[var(--gh-fg-default)] truncate">{task.title}</p>
+                    <p className="text-[11px] text-[var(--node-dev)]">
+                      {format(new Date(task.due_date!), 'MMM d')}
+                    </p>
+                  </div>
+                  <ArrowUpRight size={12} className="text-[var(--gh-fg-subtle)]" />
+                </li>
+              ))}
+            </ul>
           )}
         </div>
       </motion.div>

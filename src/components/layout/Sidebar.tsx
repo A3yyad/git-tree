@@ -7,12 +7,13 @@ import {
 } from 'lucide-react';
 import { useTheme } from '@/contexts/ThemeContext';
 
+/* Each nav item has its own accent color */
 const navItems = [
-  { to: '/', icon: Network, label: 'Graph', shortcut: 'G' },
-  { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard', shortcut: 'D' },
-  { to: '/branches', icon: GitBranch, label: 'Branches', shortcut: 'B' },
-  { to: '/tasks', icon: ListTodo, label: 'Tasks', shortcut: 'T' },
-  { to: '/tree', icon: FolderTree, label: 'Repository', shortcut: 'R' },
+  { to: '/', icon: Network, label: 'Graph', shortcut: 'G', color: 'var(--node-feature)' },          // Blue
+  { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard', shortcut: 'D', color: 'var(--node-release)' }, // Purple
+  { to: '/branches', icon: GitBranch, label: 'Branches', shortcut: 'B', color: 'var(--gh-success)' },    // Green
+  { to: '/tasks', icon: ListTodo, label: 'Tasks', shortcut: 'T', color: 'var(--node-dev)' },        // Amber
+  { to: '/tree', icon: FolderTree, label: 'Repository', shortcut: 'R', color: 'var(--node-fix)' },  // Orange
 ];
 
 interface SidebarProps {
@@ -96,7 +97,7 @@ export function Sidebar({ onNewBranch }: SidebarProps) {
 
       {/* Nav Items */}
       <nav className={`flex-1 space-y-1 overflow-y-auto ${collapsed ? 'px-2 pt-2' : 'px-3'}`}>
-        {navItems.map(({ to, icon: Icon, label, shortcut }) => {
+        {navItems.map(({ to, icon: Icon, label, shortcut, color }) => {
           const isActive = to === '/' ? location.pathname === '/' : location.pathname.startsWith(to);
 
           return (
@@ -115,24 +116,25 @@ export function Sidebar({ onNewBranch }: SidebarProps) {
               `}
               title={collapsed ? label : undefined}
             >
-              {/* Active indicator - glowing left bar */}
+              {/* Active indicator - glowing left bar with item color */}
               {isActive && (
                 <motion.div
                   layoutId="sidebar-indicator"
                   className={`absolute top-1/2 -translate-y-1/2 w-[3px] h-4 rounded-full
-                    bg-[var(--node-feature)] shadow-[0_0_8px_var(--node-feature)]
                     ${collapsed ? '-left-1' : 'left-0'}
                   `}
+                  style={{ backgroundColor: color, boxShadow: `0 0 8px ${color}` }}
                   transition={{ type: 'spring', damping: 25, stiffness: 350 }}
                 />
               )}
 
+              {/* Icon with item-specific color */}
               <Icon
                 size={18}
-                className={`shrink-0 transition-transform duration-200
-                  ${isActive ? 'text-[var(--node-feature)]' : ''}
+                className={`shrink-0 transition-all duration-200
                   ${!collapsed ? 'group-hover:scale-110' : ''}
                 `}
+                style={{ color: isActive ? color : undefined }}
               />
 
               {!collapsed && (

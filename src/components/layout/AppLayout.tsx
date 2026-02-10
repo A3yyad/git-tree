@@ -5,6 +5,7 @@ import { Toaster } from 'react-hot-toast';
 import { Header } from './Header';
 import { Sidebar } from './Sidebar';
 import { CreateBranchModal } from '@/components/branches/CreateBranchModal';
+import { CommandPalette } from '@/components/ui/CommandPalette';
 import { useBranches } from '@/hooks/useBranches';
 
 /* Page transition animation */
@@ -54,6 +55,9 @@ export function AppLayout() {
         onSubmit={handleCreateBranch}
         existingBranches={branches}
       />
+
+      {/* Global Command Palette (Cmd+K) */}
+      <CommandPalette onNewBranch={() => setShowNewBranch(true)} />
 
       <Toaster
         position="bottom-right"
